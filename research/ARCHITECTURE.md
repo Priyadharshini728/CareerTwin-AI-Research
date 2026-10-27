@@ -77,3 +77,39 @@ When enabled, Supabase will provide:
 - **Stage 2 (Validation & Scoring)**: Deterministic + probabilistic confidence calculation ($V \times R \times D$).
 - **Stage 3 (Alignment & Match)**: Vector cosine similarity paired with rule-based verified capability checks.
 - **Stage 4 (Explainability Generation)**: Structured breakdown of matched, unverified, and missing requirements with actionable reasoning.
+
+---
+
+## 4. Research Dataflow & Experimental Pipeline
+
+The end-to-end research data architecture maps continuously across eight distinct stages:
+
+```
+[Research Data]
+      │ (Candidate profile, projects, experiences, credentials)
+      ▼
+[Evidence Artifacts]
+      │ (Verifiability V, relevance R, recorded timestamp t_rec)
+      ▼
+[Capability Model]
+      │ (CCS: σ(k_i) = Ψ(∑ w_j · V_j · R_j · D(Δt_j)))
+      ▼
+[Career Readiness]
+      │ (M(T, O) = α · Match_verified + β · Match_potential - γ · Risk_unverified)
+      ▼
+[Skill Intervention]
+      │ (Skill Gap G(T, O) & Skill Impact Score SIS(k* | T, O) ranking)
+      ▼
+[Counterfactual Simulation]
+      │ (What-If readiness sandbox: T' = Simulate(T, ΔC, Δt))
+      ▼
+[Longitudinal Update]
+      │ (Continuous snapshot comparison: T(t_2) vs T(t_1) velocity & gap resolution)
+      ▼
+[Experimental Evaluation]
+      │ (Automated IEEE benchmark suite producing structured JSON results)
+```
+
+### Controlled / Synthetic Evaluation Dataset Disclosure
+The experimental dataset and candidate fixtures (`Candidates A, B, C, D`) established under `src/research/fixtures/` are strictly **synthetic, controlled experimental fixtures** created to test and validate the sensitivity of the mathematical engine under laboratory conditions. They isolate mathematical mechanisms (e.g. zero-evidence penalties, artifact verifiability leverage, and temporal decay velocity) without claiming empirical population performance or demographic representation.
+
