@@ -11,6 +11,7 @@
 import fs from 'fs';
 import path from 'path';
 import { runAllExperiments } from './experiments';
+import { generateEvaluationArtifacts } from './evaluate';
 
 function formatNumber(val: number, decimals: number = 3): string {
   return val.toFixed(decimals);
@@ -87,9 +88,14 @@ function run(): void {
   const outputPath = path.join(outputDir, 'experiment_results.json');
   fs.writeFileSync(outputPath, JSON.stringify(report, null, 2), 'utf-8');
 
+  // Also compile evaluation tables and figure data
+  const { tables, figures } = generateEvaluationArtifacts();
+
   console.log('\n' + '='.repeat(80));
   console.log(`All 7 experiments completed successfully in ${durationMs}ms.`);
-  console.log(`Structured results saved to: ${outputPath}`);
+  console.log(`Structured results saved to:       ${outputPath}`);
+  console.log(`Evaluation tables saved to:       ${path.join(outputDir, 'evaluation_tables.json')} (${Object.keys(tables.tables).length} tables)`);
+  console.log(`Figure datasets saved to:         ${path.join(outputDir, 'figure_data.json')} (${Object.keys(figures.figures).length} datasets)`);
   console.log('='.repeat(80));
 }
 

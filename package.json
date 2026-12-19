@@ -11,7 +11,9 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "research:experiments": "tsx src/research/runExperiments.ts"
+    "research:experiments": "tsx src/research/runExperiments.ts",
+    "research:evaluate": "tsx src/research/evaluate.ts",
+    "research:figures": "python research/figures/generate_figures.py"
   },
   "dependencies": {
     "next": "^15.2.1",

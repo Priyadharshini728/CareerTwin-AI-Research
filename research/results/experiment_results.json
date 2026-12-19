@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-27T15:56:20.309Z",
+  "timestamp": "2026-10-27T16:26:14.561Z",
   "suiteName": "CareerTwin AI — IEEE Benchmark Experiment Suite",
   "totalExperiments": 7,
   "passedCount": 7,
@@ -34,7 +34,7 @@
         "readinessDelta": 0.5171180541128662
       },
       "mathematicalValidationSummary": "Candidate A produced 0 demonstrated capabilities (mean CCS: 0.00) yielding readiness M=0.000 (penalized by unverified risk 0.85). Candidate C produced 4 evidenced capabilities (mean CCS: 0.64) yielding readiness M=0.517 (ΔM = +0.517).",
-      "executedAt": "2026-10-27T15:56:20.307Z"
+      "executedAt": "2026-10-27T16:26:14.556Z"
     },
     "experiment2": {
       "experimentId": "EXP-02-EVIDENCE-STRENGTH",
@@ -77,7 +77,7 @@
         "readinessGainFromStrongEvidence": 0.5171180541128662
       },
       "mathematicalValidationSummary": "Increasing evidence verifiability from 0.55 to 0.90 increased mean capability confidence from 0.245 to 0.643 (+39.8 percentage points), elevating career readiness from M=0.000 to M=0.517.",
-      "executedAt": "2026-10-27T15:56:20.307Z"
+      "executedAt": "2026-10-27T16:26:14.557Z"
     },
     "experiment3": {
       "experimentId": "EXP-03-TEMPORAL-DECAY",
@@ -125,7 +125,7 @@
         "readinessDepreciation": 0.45740788007029365
       },
       "mathematicalValidationSummary": "At Δt=5.0 years (λ=0.20), decay multiplier D(Δt)=0.3679. Candidate D confidence depreciated by 0.309 points, dropping career readiness from M=0.517 to M=0.060 (readiness loss: -0.457).",
-      "executedAt": "2026-10-27T15:56:20.308Z"
+      "executedAt": "2026-10-27T16:26:14.557Z"
     },
     "experiment4": {
       "experimentId": "EXP-04-SKILL-GAP-ANALYSIS",
@@ -213,11 +213,11 @@
               "linkedEvidenceIds": []
             }
           ],
-          "analyzedAt": "2026-10-27T15:56:20.308Z"
+          "analyzedAt": "2026-10-27T16:26:14.558Z"
         }
       },
       "mathematicalValidationSummary": "Of 4 requirements, 2 are fulfilled (Docker, Distributed Systems, Python), 1 is unverified (Kubernetes declared without evidence: gap = 0.75), yielding average gap magnitude = 0.244.",
-      "executedAt": "2026-10-27T15:56:20.308Z"
+      "executedAt": "2026-10-27T16:26:14.558Z"
     },
     "experiment5": {
       "experimentId": "EXP-05-SKILL-IMPACT-SCORE",
@@ -276,7 +276,7 @@
         "highestLeverageGain": 0.3173076923076923
       },
       "mathematicalValidationSummary": "Baseline readiness M=0.253. Top ranked intervention is 'Kubernetes Orchestration' with marginal readiness gain SIS = +0.317 (projected readiness M'=0.570, verified delta +0.385, risk reduction -0.327).",
-      "executedAt": "2026-10-27T15:56:20.308Z"
+      "executedAt": "2026-10-27T16:26:14.559Z"
     },
     "experiment6": {
       "experimentId": "EXP-06-COUNTERFACTUAL-SIMULATION",
@@ -389,7 +389,7 @@
         }
       },
       "mathematicalValidationSummary": "Baseline readiness M=0.253. Projected readiness after 6 months with Kubernetes intervention is M'=0.563 (readiness gain ΔM = +0.310), while non-reinforced competencies underwent temporal decay factor D(0.5yr) = 0.9048.",
-      "executedAt": "2026-10-27T15:56:20.309Z"
+      "executedAt": "2026-10-27T16:26:14.560Z"
     },
     "experiment7": {
       "experimentId": "EXP-07-LONGITUDINAL-SNAPSHOT-UPDATE",
@@ -495,11 +495,11 @@
               "skill-docker"
             ]
           },
-          "comparedAt": "2026-10-27T15:56:20.309Z"
+          "comparedAt": "2026-10-27T16:26:14.561Z"
         }
       },
       "mathematicalValidationSummary": "Over 365 days, candidate improved 4 capabilities, raising mean CCS from 0.249 to 0.643 (ΔCCS = +0.394). Resolved target role gaps: [skill-distributed-systems, skill-python], elevating role readiness from M=0.000 to M'=0.517 (ΔM = +0.517).",
-      "executedAt": "2026-10-27T15:56:20.309Z"
+      "executedAt": "2026-10-27T16:26:14.561Z"
     }
   }
 }

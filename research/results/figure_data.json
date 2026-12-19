@@ -1,0 +1,141 @@
+{
+  "metadata": {
+    "generatedAt": "2026-10-27T16:26:14.566Z",
+    "description": "Clean datasets derived directly from mathematical model execution for figure plotting."
+  },
+  "figures": {
+    "fig1_evidenceQualityVsCCS": {
+      "x_label": "Mean Evidence Verifiability V(e)",
+      "y_label": "Capability Confidence Score (CCS)",
+      "series": [
+        {
+          "candidate": "Candidate A",
+          "verifiability": 0,
+          "ccs": 0
+        },
+        {
+          "candidate": "Candidate B",
+          "verifiability": 0.55,
+          "ccs": 0.2453916846739958
+        },
+        {
+          "candidate": "Candidate C",
+          "verifiability": 0.905,
+          "ccs": 0.6431737296574842
+        }
+      ]
+    },
+    "fig2_evidenceAgeVsCCS": {
+      "x_label": "Elapsed Evidence Age Δt (Years)",
+      "y_label": "Mean Capability Confidence Score",
+      "series": [
+        {
+          "ageYears": 0.083,
+          "meanCCS": 0.6431737296574842,
+          "decayMultiplier": 1
+        },
+        {
+          "ageYears": 5,
+          "meanCCS": 0.33449843018807235,
+          "decayMultiplier": 0.36787944117144233
+        }
+      ]
+    },
+    "fig3_evidenceQualityVsReadiness": {
+      "x_label": "Candidate Condition",
+      "y_label": "Career Readiness M(T, O)",
+      "series": [
+        {
+          "condition": "Declared Only (A)",
+          "readiness": 0
+        },
+        {
+          "condition": "Moderate Evidence (B)",
+          "readiness": 0
+        },
+        {
+          "condition": "Strong Evidence (C)",
+          "readiness": 0.5171180541128662
+        },
+        {
+          "condition": "Stale 5yr (D)",
+          "readiness": 0.059710174042572506
+        }
+      ]
+    },
+    "fig4_skillImpactRanking": {
+      "x_label": "Skill Intervention",
+      "y_label": "Marginal Readiness Gain (SIS)",
+      "series": [
+        {
+          "skillName": "Kubernetes Orchestration",
+          "sis": 0.3173076923076923,
+          "projectedReadiness": 0.5701661279482478
+        },
+        {
+          "skillName": "Docker & Containerization",
+          "sis": 0.12983387205175217,
+          "projectedReadiness": 0.3826923076923077
+        }
+      ]
+    },
+    "fig5_baselineVsProposedReadiness": {
+      "x_label": "Candidate Profile",
+      "y_label": "Readiness / Match Score",
+      "series": [
+        {
+          "candidate": "Candidate A (Declared)",
+          "baselineKeywordMatch": 1,
+          "proposedEvidenceReadiness": 0
+        },
+        {
+          "candidate": "Candidate B (Moderate)",
+          "baselineKeywordMatch": 1,
+          "proposedEvidenceReadiness": 0
+        },
+        {
+          "candidate": "Candidate C (Strong)",
+          "baselineKeywordMatch": 1,
+          "proposedEvidenceReadiness": 0.5171180541128662
+        },
+        {
+          "candidate": "Candidate D (Stale 5yr)",
+          "baselineKeywordMatch": 1,
+          "proposedEvidenceReadiness": 0.059710174042572506
+        }
+      ]
+    },
+    "fig6_longitudinalTrajectory": {
+      "x_label": "Timeline",
+      "y_label": "Readiness Score",
+      "series": [
+        {
+          "stage": "Snapshot 1 (Year 0)",
+          "timestamp": "2025-06-01T00:00:00.000Z",
+          "readiness": 0,
+          "meanCCS": 0.24899823009984695
+        },
+        {
+          "stage": "Snapshot 2 (Year 1)",
+          "timestamp": "2026-06-01T00:00:00.000Z",
+          "readiness": 0.5171180541128662,
+          "meanCCS": 0.6431737296574842
+        }
+      ]
+    },
+    "fig7_counterfactualComparison": {
+      "x_label": "Intervention State",
+      "y_label": "Career Readiness",
+      "series": [
+        {
+          "state": "Baseline (Pre-Intervention)",
+          "readiness": 0.25285843564055555
+        },
+        {
+          "state": "Simulated 6mo Acquisition (T')",
+          "readiness": 0.5627569181850115
+        }
+      ]
+    }
+  }
+}
