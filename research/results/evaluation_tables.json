@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27T16:26:14.566Z",
+  "generatedAt": "2026-12-19T09:28:54.001Z",
   "metadata": {
     "datasetType": "Controlled Synthetic Fixture Benchmark",
     "mathematicalEngine": "Path 1 Strict Deterministic Formulations",
@@ -22,10 +22,10 @@
         "declaredSkillsCount": 5,
         "evidenceArtifactsCount": 6,
         "demonstratedCapabilitiesCount": 4,
-        "meanCCS": 0.6431737296574842,
-        "readinessScore": 0.5171180541128662,
-        "unverifiedRisk": 0.07485480086517665,
-        "readinessDeltaVsDeclaredOnly": 0.5171180541128662
+        "meanCCS": 0.6439174789993475,
+        "readinessScore": 0.5173202052345396,
+        "unverifiedRisk": 0.07445049862183001,
+        "readinessDeltaVsDeclaredOnly": 0.5173202052345396
       }
     ],
     "tableB_evidenceQuality": [
@@ -33,8 +33,8 @@
         "candidate": "Candidate B (Moderate Evidence)",
         "evidenceTier": "Course Capstone & Introductory PRs",
         "meanVerifiability": 0.55,
-        "meanRelevance": 0.56,
-        "meanCCS": 0.2453916846739958,
+        "meanRelevance": 0.5625,
+        "meanCCS": 0.2458639286285892,
         "readinessScore": 0,
         "qualityGainCCS": 0,
         "qualityGainReadiness": 0
@@ -43,33 +43,33 @@
         "candidate": "Candidate C (Strong Evidence)",
         "evidenceTier": "Production Repositories, Hardened PRs & Benchmarks",
         "meanVerifiability": 0.9049999999999999,
-        "meanRelevance": 0.9,
-        "meanCCS": 0.6431737296574842,
-        "readinessScore": 0.5171180541128662,
-        "qualityGainCCS": 0.3977820449834884,
-        "qualityGainReadiness": 0.5171180541128662
+        "meanRelevance": 0.8833333333333333,
+        "meanCCS": 0.6439174789993475,
+        "readinessScore": 0.5173202052345396,
+        "qualityGainCCS": 0.3980535503707583,
+        "qualityGainReadiness": 0.5173202052345396
       }
     ],
     "tableC_temporalDecay": [
       {
         "candidate": "Candidate C (Recent Evidence)",
-        "evidenceAgeYears": 0.083,
-        "decayLambda": 0.2,
-        "theoreticalDecayMultiplier": 1,
-        "meanCCS": 0.6431737296574842,
-        "readinessScore": 0.5171180541128662,
+        "evidenceAgeYears": 0.08487337440109514,
+        "decayLambda": 0.175,
+        "theoreticalDecayMultiplier": 0.9852680083776135,
+        "meanCCS": 0.6439174789993475,
+        "readinessScore": 0.5173202052345396,
         "confidenceDepreciation": 0,
         "readinessDepreciation": 0
       },
       {
         "candidate": "Candidate D (Stale Evidence 5yr)",
         "evidenceAgeYears": 4.999315537303217,
-        "decayLambda": 0.2,
-        "theoreticalDecayMultiplier": 0.3679298045694294,
-        "meanCCS": 0.33449843018807235,
-        "readinessScore": 0.059710174042572506,
-        "confidenceDepreciation": 0.30867529946941186,
-        "readinessDepreciation": 0.45740788007029365
+        "decayLambda": 0.175,
+        "theoreticalDecayMultiplier": 0.4333677149509434,
+        "meanCCS": 0.37594283097976416,
+        "readinessScore": 0.08703500813297282,
+        "confidenceDepreciation": 0.2679746480195833,
+        "readinessDepreciation": 0.43028519710156676
       }
     ],
     "tableD_skillGaps": [
@@ -77,7 +77,7 @@
         "requirementId": "req-cloud-k8s",
         "skillName": "Kubernetes Orchestration",
         "requiredThreshold": 0.75,
-        "weight": 1,
+        "weight": 2.5,
         "candidateCapabilityScore": 0,
         "gapMagnitude": 0.75,
         "status": "unverified",
@@ -87,17 +87,17 @@
         "requirementId": "req-cloud-docker",
         "skillName": "Docker & Containerization",
         "requiredThreshold": 0.7,
-        "weight": 1,
-        "candidateCapabilityScore": 0.47234117621937066,
-        "gapMagnitude": 0.2276588237806293,
+        "weight": 1.5,
+        "candidateCapabilityScore": 0.47091073550905393,
+        "gapMagnitude": 0.22908926449094602,
         "status": "partially_evidenced",
         "explanation": "Capability evidenced with confidence score 0.47, falling short of required threshold 0.70 (gap: 0.23)."
       },
       {
         "requirementId": "req-cloud-dist-sys",
         "skillName": "Distributed Systems",
-        "requiredThreshold": 0.7989174067155019,
-        "weight": 1,
+        "requiredThreshold": 0.7,
+        "weight": 1.5,
         "candidateCapabilityScore": 0.7989174067155019,
         "gapMagnitude": 0,
         "status": "fulfilled",
@@ -106,9 +106,9 @@
       {
         "requirementId": "req-cloud-python",
         "skillName": "Python",
-        "requiredThreshold": 0.7807451896923892,
+        "requiredThreshold": 0.6,
         "weight": 1,
-        "candidateCapabilityScore": 0.7807451896923892,
+        "candidateCapabilityScore": 0.7821556031473511,
         "gapMagnitude": 0,
         "status": "fulfilled",
         "explanation": "Capability demonstrated with confidence score 0.78 meeting or exceeding required threshold 0.60."
@@ -119,8 +119,8 @@
         "rank": 1,
         "skillId": "skill-kubernetes",
         "skillName": "Kubernetes Orchestration",
-        "baselineReadiness": 0.25285843564055555,
-        "projectedReadiness": 0.5701661279482478,
+        "baselineReadiness": 0.2526226487102836,
+        "projectedReadiness": 0.5699303410179759,
         "marginalReadinessGain_SIS": 0.3173076923076923,
         "verifiedScoreDelta": 0.38461538461538464,
         "riskScoreReduction": 0.3269230769230769,
@@ -130,11 +130,11 @@
         "rank": 2,
         "skillId": "skill-docker",
         "skillName": "Docker & Containerization",
-        "baselineReadiness": 0.25285843564055555,
+        "baselineReadiness": 0.2526226487102836,
         "projectedReadiness": 0.3826923076923077,
-        "marginalReadinessGain_SIS": 0.12983387205175217,
+        "marginalReadinessGain_SIS": 0.1300696589820241,
         "verifiedScoreDelta": 0.23076923076923078,
-        "riskScoreReduction": 0.07505235948811956,
+        "riskScoreReduction": 0.07552393334866353,
         "recommendedEvidenceType": "code_repository"
       }
     ],
@@ -144,10 +144,20 @@
         "opportunityTitle": "Cloud Platform & Infrastructure Engineer",
         "simulatedIntervention": "Kubernetes Orchestration (advanced)",
         "timeHorizonMonths": 6,
-        "baselineReadiness": 0.25285843564055555,
-        "projectedReadiness": 0.5627569181850115,
-        "readinessShiftDelta": 0.30989848254445596,
-        "temporalDecayFactorApplied": 0.9048374180359595
+        "baselineReadiness": 0.2526226487102836,
+        "projectedReadiness": 0.5631564558228114,
+        "readinessShiftDelta": 0.31053380711252776,
+        "temporalDecayFactorApplied": 0.9165768078624554
+      },
+      {
+        "targetOpportunityId": "opp-senior-backend",
+        "opportunityTitle": "Senior Distributed Systems Engineer",
+        "simulatedIntervention": "Kubernetes Orchestration (advanced)",
+        "timeHorizonMonths": 6,
+        "baselineReadiness": 0.5173202052345396,
+        "projectedReadiness": 0.508639905802531,
+        "readinessShiftDelta": -0.008680299432008542,
+        "temporalDecayFactorApplied": 0.9165768078624554
       }
     ],
     "tableG_longitudinalEvolution": [
@@ -156,7 +166,7 @@
         "timestamp": "2025-06-01T00:00:00.000Z",
         "timeSpanDays": 0,
         "capabilitiesCount": 4,
-        "meanCCS": 0.24899823009984695,
+        "meanCCS": 0.2458639286285892,
         "readinessScore": 0,
         "resolvedGapsCount": 0,
         "cumulativeReadinessGain": 0
@@ -166,10 +176,10 @@
         "timestamp": "2026-06-01T00:00:00.000Z",
         "timeSpanDays": 365,
         "capabilitiesCount": 4,
-        "meanCCS": 0.6431737296574842,
-        "readinessScore": 0.5171180541128662,
+        "meanCCS": 0.6439174789993475,
+        "readinessScore": 0.5173202052345396,
         "resolvedGapsCount": 2,
-        "cumulativeReadinessGain": 0.5171180541128662
+        "cumulativeReadinessGain": 0.5173202052345396
       }
     ],
     "tableH_baselineVsProposed": [
@@ -222,8 +232,8 @@
         "opportunityTitle": "Senior Distributed Systems Engineer",
         "declaredSkillCount": 5,
         "evidencedSkillCount": 4,
-        "meanCCS": 0.2453916846739958,
-        "unverifiedRisk": 0.6368071952787687,
+        "meanCCS": 0.2458639286285892,
+        "unverifiedRisk": 0.6361756302295732,
         "baselineMatchScore": 1,
         "proposedReadinessScore": 0,
         "scoreDifference": -1,
@@ -236,8 +246,8 @@
         "opportunityTitle": "Cloud Platform & Infrastructure Engineer",
         "declaredSkillCount": 5,
         "evidencedSkillCount": 4,
-        "meanCCS": 0.2453916846739958,
-        "unverifiedRisk": 0.7113392123668258,
+        "meanCCS": 0.2458639286285892,
+        "unverifiedRisk": 0.7113209655429373,
         "baselineMatchScore": 1,
         "proposedReadinessScore": 0,
         "scoreDifference": -1,
@@ -250,8 +260,8 @@
         "opportunityTitle": "Data Infrastructure Engineer",
         "declaredSkillCount": 5,
         "evidencedSkillCount": 4,
-        "meanCCS": 0.2453916846739958,
-        "unverifiedRisk": 0.673551944828436,
+        "meanCCS": 0.2458639286285892,
+        "unverifiedRisk": 0.6721159911837672,
         "baselineMatchScore": 1,
         "proposedReadinessScore": 0,
         "scoreDifference": -1,
@@ -264,11 +274,11 @@
         "opportunityTitle": "Senior Distributed Systems Engineer",
         "declaredSkillCount": 5,
         "evidencedSkillCount": 4,
-        "meanCCS": 0.6431737296574842,
-        "unverifiedRisk": 0.07485480086517665,
+        "meanCCS": 0.6439174789993475,
+        "unverifiedRisk": 0.07445049862183001,
         "baselineMatchScore": 1,
-        "proposedReadinessScore": 0.5171180541128662,
-        "scoreDifference": -0.48288194588713385,
+        "proposedReadinessScore": 0.5173202052345396,
+        "scoreDifference": -0.4826797947654604,
         "scientificNote": "Proposed reflects verified artifact-grounded competence."
       },
       {
@@ -278,11 +288,11 @@
         "opportunityTitle": "Cloud Platform & Infrastructure Engineer",
         "declaredSkillCount": 5,
         "evidencedSkillCount": 4,
-        "meanCCS": 0.6431737296574842,
-        "unverifiedRisk": 0.4019754364111965,
+        "meanCCS": 0.6439174789993475,
+        "unverifiedRisk": 0.40244701027174046,
         "baselineMatchScore": 1,
-        "proposedReadinessScore": 0.25285843564055555,
-        "scoreDifference": -0.7471415643594445,
+        "proposedReadinessScore": 0.2526226487102836,
+        "scoreDifference": -0.7473773512897164,
         "scientificNote": "Proposed reflects verified artifact-grounded competence."
       },
       {
@@ -292,11 +302,11 @@
         "opportunityTitle": "Data Infrastructure Engineer",
         "declaredSkillCount": 5,
         "evidencedSkillCount": 4,
-        "meanCCS": 0.6431737296574842,
-        "unverifiedRisk": 0.17456803374832802,
+        "meanCCS": 0.6439174789993475,
+        "unverifiedRisk": 0.1726961433590734,
         "baselineMatchScore": 1,
-        "proposedReadinessScore": 0.41271598312583596,
-        "scoreDifference": -0.587284016874164,
+        "proposedReadinessScore": 0.41365192832046327,
+        "scoreDifference": -0.5863480716795367,
         "scientificNote": "Proposed reflects verified artifact-grounded competence."
       },
       {
@@ -306,12 +316,12 @@
         "opportunityTitle": "Senior Distributed Systems Engineer",
         "declaredSkillCount": 5,
         "evidencedSkillCount": 4,
-        "meanCCS": 0.33449843018807235,
-        "unverifiedRisk": 0.480579651914855,
+        "meanCCS": 0.37594283097976416,
+        "unverifiedRisk": 0.4259299837340544,
         "baselineMatchScore": 1,
-        "proposedReadinessScore": 0.059710174042572506,
-        "scoreDifference": -0.9402898259574275,
-        "scientificNote": "Baseline ignores 5-year staleness; Proposed applies temporal decay D(Δt)=0.368."
+        "proposedReadinessScore": 0.08703500813297282,
+        "scoreDifference": -0.9129649918670272,
+        "scientificNote": "Baseline ignores 5-year staleness; Proposed applies per-skill temporal decay (mean D(Δt)=0.433)."
       },
       {
         "candidateId": "candidate-d-stale-evidence",
@@ -320,12 +330,12 @@
         "opportunityTitle": "Cloud Platform & Infrastructure Engineer",
         "declaredSkillCount": 5,
         "evidencedSkillCount": 4,
-        "meanCCS": 0.33449843018807235,
-        "unverifiedRisk": 0.6122682813826368,
+        "meanCCS": 0.37594283097976416,
+        "unverifiedRisk": 0.6047279916520384,
         "baselineMatchScore": 1,
         "proposedReadinessScore": 0,
         "scoreDifference": -1,
-        "scientificNote": "Baseline ignores 5-year staleness; Proposed applies temporal decay D(Δt)=0.368."
+        "scientificNote": "Baseline ignores 5-year staleness; Proposed applies per-skill temporal decay (mean D(Δt)=0.433)."
       },
       {
         "candidateId": "candidate-d-stale-evidence",
@@ -334,12 +344,12 @@
         "opportunityTitle": "Data Infrastructure Engineer",
         "declaredSkillCount": 5,
         "evidencedSkillCount": 4,
-        "meanCCS": 0.33449843018807235,
-        "unverifiedRisk": 0.5473635149342339,
+        "meanCCS": 0.37594283097976416,
+        "unverifiedRisk": 0.43600814021440587,
         "baselineMatchScore": 1,
-        "proposedReadinessScore": 0.026318242532883063,
-        "scoreDifference": -0.9736817574671169,
-        "scientificNote": "Baseline ignores 5-year staleness; Proposed applies temporal decay D(Δt)=0.368."
+        "proposedReadinessScore": 0.08199592989279708,
+        "scoreDifference": -0.918004070107203,
+        "scientificNote": "Baseline ignores 5-year staleness; Proposed applies per-skill temporal decay (mean D(Δt)=0.433)."
       }
     ]
   }

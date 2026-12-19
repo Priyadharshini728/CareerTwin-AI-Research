@@ -76,6 +76,90 @@ export function defaultCalibrationFunction(x: number, scale: number = DEFAULT_CA
 }
 
 /**
+ * Inverse of the default calibration function Ψ(x) = 1 - exp(-x / κ):
+ *   Ψ⁻¹(σ) = -κ · ln(1 - σ)
+ *
+ * Used to recover pre-calibration raw support when projecting decay on
+ * legacy DemonstratedCapability records that do not carry rawSupportSum.
+ */
+export function invertDefaultCalibrationFunction(
+  confidence: number,
+  scale: number = DEFAULT_CALIBRATION_SCALE
+): number {
+  if (scale <= 0) {
+    throw new Error(`Calibration scale κ must be strictly positive, received: ${scale}`);
+  }
+  if (confidence <= 0) return 0;
+  const safeConfidence = Math.min(1 - Number.EPSILON, confidence);
+  return -scale * Math.log(1 - safeConfidence);
+}
+
+export interface ProjectedCapabilityDecayResult {
+  skillId: string;
+  elapsedYears: number;
+  lambdaUsed: number;
+  calibrationScale: number;
+  decayMultiplier: number;
+  rawSupportBefore: number;
+  rawSupportAfter: number;
+  confidenceBefore: number;
+  confidenceAfter: number;
+  assessedLevelAfter: SkillProficiencyLevel;
+}
+
+export interface ProjectCapabilityDecayOptions {
+  lambdaDecay?: number;
+  calibrationScale?: number;
+  calibrationFunction?: (x: number) => number;
+}
+
+/**
+ * Projects a DemonstratedCapability forward in time by Δt years by applying
+ * exponential temporal decay to the PRE-CALIBRATION raw support sum, then
+ * re-applying the nonlinear calibration function Ψ(x):
+ *
+ *   x' = x · exp(-λ · Δt)
+ *   σ' = Ψ(x') = 1 - exp(-x' / κ)
+ *
+ * Because exp(-λ · (a + Δt)) = exp(-λ · Δt) · exp(-λ · a), scaling the
+ * aggregated raw support sum is mathematically identical to re-evaluating
+ * every underlying evidence item at t_ref + Δt (under that skill's λ).
+ */
+export function projectCapabilityConfidenceDecay(
+  capability: DemonstratedCapability,
+  elapsedYears: number,
+  options: ProjectCapabilityDecayOptions = {}
+): ProjectedCapabilityDecayResult {
+  const lambda = options.lambdaDecay ?? capability.decayLambda ?? DEFAULT_LAMBDA_DECAY;
+  const scale = options.calibrationScale ?? capability.calibrationScale ?? DEFAULT_CALIBRATION_SCALE;
+  const psi = options.calibrationFunction ?? ((x: number) => defaultCalibrationFunction(x, scale));
+
+  const deltaT = Math.max(0, elapsedYears);
+  const decayMultiplier = calculateTemporalDecay(deltaT, lambda);
+
+  const rawSupportBefore =
+    capability.rawSupportSum !== undefined && Number.isFinite(capability.rawSupportSum)
+      ? Math.max(0, capability.rawSupportSum)
+      : invertDefaultCalibrationFunction(capability.confidenceScore, scale);
+
+  const rawSupportAfter = rawSupportBefore * decayMultiplier;
+  const confidenceAfter = Math.max(0, Math.min(1, psi(rawSupportAfter)));
+
+  return {
+    skillId: capability.skillId,
+    elapsedYears: deltaT,
+    lambdaUsed: lambda,
+    calibrationScale: scale,
+    decayMultiplier,
+    rawSupportBefore,
+    rawSupportAfter,
+    confidenceBefore: capability.confidenceScore,
+    confidenceAfter,
+    assessedLevelAfter: confidenceToProficiencyLevel(confidenceAfter),
+  };
+}
+
+/**
  * Computes elapsed years between two ISO timestamps:
  *   Δt = (t_ref - t_recorded) / (365.25 * 24 * 3600 * 1000)
  */
@@ -142,10 +226,10 @@ export function calculateCapabilityConfidence(
   for (const item of evidenceItems) {
     const { source, link } = item;
 
-    // Validate and clamp input factors into [0, 1]
+    // Validate and clamp input factors
     const v = Math.max(0, Math.min(1, source.verifiabilityScore));
-    const r = Math.max(0, Math.min(1, link.weight));
-    const w = link.confidenceScore > 0 ? link.confidenceScore : 1.0;
+    const r = Math.max(0, Math.min(1, link.relevanceScore));
+    const w = link.weight > 0 ? link.weight : 1.0;
 
     const elapsedYears = calculateElapsedYears(source.recordedAt, refTime);
     const decay = calculateTemporalDecay(elapsedYears, lambda);
@@ -222,6 +306,8 @@ export function buildDemonstratedCapability(
     }
   }
 
+  const lambdaUsed = options.lambdaDecay ?? DEFAULT_LAMBDA_DECAY;
+
   return {
     id: `capability-${skillId}`,
     skillId,
@@ -230,7 +316,11 @@ export function buildDemonstratedCapability(
     assessedLevel: confidenceToProficiencyLevel(result.aggregatedConfidence),
     confidenceScore: result.aggregatedConfidence,
     evidenceCount: result.evidenceSampleCount,
+    evidenceIds: evidenceItems.map((e) => e.source.id),
     lastEvidenceTimestamp: lastTimestamp,
     isDrifting: result.temporalDecayFactor < 0.5,
+    rawSupportSum: result.rawSupportSum,
+    calibrationScale: result.calibrationScale,
+    decayLambda: lambdaUsed,
   };
 }

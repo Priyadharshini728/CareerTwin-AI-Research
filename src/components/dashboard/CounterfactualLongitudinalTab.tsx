@@ -6,11 +6,18 @@ import {
   CANDIDATE_WRAPPERS,
   RESEARCH_OPPORTUNITIES,
   TAXONOMY_SKILLS,
+  SKILL_DECAY_LAMBDAS,
+  SKILL_METADATA,
+  EXPERIMENT_REFERENCE_TIMESTAMP,
   LONGITUDINAL_SNAPSHOT_1,
   LONGITUDINAL_SNAPSHOT_2,
   evaluationTablesData,
 } from '@/lib/researchData';
 import { simulateCounterfactualReadiness } from '@/lib/twin/simulation';
+import {
+  confidenceToProficiencyLevel,
+  projectCapabilityConfidenceDecay,
+} from '@/lib/twin/confidence';
 import { compareLongitudinalSnapshots } from '@/lib/twin/longitudinal';
 import { toTargetOpportunity } from '@/types/research';
 import { formatScore, formatSignedScore, formatDate, formatPercentage } from '@/lib/dashboardUtils';
@@ -24,10 +31,10 @@ export function CounterfactualLongitudinalTab() {
   const [simCandidateId, setSimCandidateId] = useState<string>(CANDIDATE_WRAPPERS[2].id); // Candidate C
   const [simOpportunityId, setSimOpportunityId] = useState<string>(RESEARCH_OPPORTUNITIES[1].id); // Cloud Platform
   const [simSkillId, setSimSkillId] = useState<string>('skill-kubernetes');
-  const [simProficiency, setSimProficiency] = useState<string>('advanced');
   const [customConfidence, setCustomConfidence] = useState<number>(0.80);
   const [simHorizonMonths, setSimHorizonMonths] = useState<number>(6);
   const [simLambdaDecay, setSimLambdaDecay] = useState<number>(0.20);
+  const [useSkillSpecificLambda, setUseSkillSpecificLambda] = useState<boolean>(true);
 
   // Interactive Longitudinal State
   const [longOpportunityId, setLongOpportunityId] = useState<string>(RESEARCH_OPPORTUNITIES[0].id); // Senior Backend
@@ -52,23 +59,26 @@ export function CounterfactualLongitudinalTab() {
       {
         skillId: selectedSkill.id,
         skillName: selectedSkill.name,
-        projectedProficiency: simProficiency,
+        projectedProficiency: confidenceToProficiencyLevel(customConfidence),
         simulatedEvidenceType: 'code_repository',
         timeHorizonMonths: simHorizonMonths,
       },
       allOpportunityModels,
       {
-        lambdaDecay: simLambdaDecay,
+        lambdaDecay: useSkillSpecificLambda ? undefined : simLambdaDecay,
+        skillDecayLambdas: SKILL_DECAY_LAMBDAS,
+        skillMetadata: SKILL_METADATA,
+        simulatedAt: EXPERIMENT_REFERENCE_TIMESTAMP,
         overrideProjectedConfidence: customConfidence,
       }
     );
   }, [
     selectedCandidateWrapper.twin,
     selectedSkill,
-    simProficiency,
     simHorizonMonths,
     allOpportunityModels,
     simLambdaDecay,
+    useSkillSpecificLambda,
     customConfidence,
   ]);
 
@@ -77,9 +87,29 @@ export function CounterfactualLongitudinalTab() {
     (e) => e.opportunityId === targetOpportunity.id
   );
 
-  // Background decay factor applied
+  // Per-skill background decay computed from the shared engine
   const timeHorizonYears = simHorizonMonths / 12;
-  const backgroundDecayMultiplier = Math.exp(-simLambdaDecay * timeHorizonYears);
+  const skillDecayLookup = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof projectCapabilityConfidenceDecay>>();
+    for (const cap of selectedCandidateWrapper.twin.demonstratedCapabilities) {
+      const effectiveLambda = useSkillSpecificLambda
+        ? SKILL_DECAY_LAMBDAS[cap.skillId] ?? cap.decayLambda
+        : simLambdaDecay;
+      map.set(
+        cap.skillId,
+        projectCapabilityConfidenceDecay(cap, timeHorizonYears, {
+          lambdaDecay: effectiveLambda,
+        })
+      );
+    }
+    return map;
+  }, [selectedCandidateWrapper.twin.demonstratedCapabilities, timeHorizonYears, simLambdaDecay, useSkillSpecificLambda]);
+
+  const meanBackgroundDecayMultiplier = useMemo(() => {
+    if (skillDecayLookup.size === 0) return Math.exp(-simLambdaDecay * timeHorizonYears);
+    const values = Array.from(skillDecayLookup.values());
+    return values.reduce((sum, v) => sum + v.decayMultiplier, 0) / values.length;
+  }, [skillDecayLookup, simLambdaDecay, timeHorizonYears]);
 
   // Run live longitudinal comparison using the Path 1 engine
   const longTargetOpp =
@@ -238,8 +268,10 @@ export function CounterfactualLongitudinalTab() {
               {/* Natural Decay Velocity */}
               <div className={styles.controlField}>
                 <label className={styles.controlLabel}>
-                  <span>Decay Velocity λ</span>
-                  <span className={styles.controlValueBadge}>{formatScore(simLambdaDecay, 2)} / yr</span>
+                  <span>{useSkillSpecificLambda ? 'Taxonomy λ (Per-Skill)' : 'Uniform Decay Velocity λ'}</span>
+                  <span className={styles.controlValueBadge}>
+                    {useSkillSpecificLambda ? 'Skill-Specific' : `${formatScore(simLambdaDecay, 2)} / yr`}
+                  </span>
                 </label>
                 <input
                   type="range"
@@ -248,8 +280,17 @@ export function CounterfactualLongitudinalTab() {
                   step="0.05"
                   className={styles.sliderControl}
                   value={simLambdaDecay}
+                  disabled={useSkillSpecificLambda}
                   onChange={(e) => setSimLambdaDecay(parseFloat(e.target.value))}
                 />
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.7rem', color: 'var(--text-muted)', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={useSkillSpecificLambda}
+                    onChange={(e) => setUseSkillSpecificLambda(e.target.checked)}
+                  />
+                  Use skill-specific λ (taxonomy)
+                </label>
               </div>
             </div>
 
@@ -257,49 +298,43 @@ export function CounterfactualLongitudinalTab() {
             <div className={styles.simResultsGrid}>
               <div className={styles.simResultCard}>
                 <span className={styles.miniMetricLabel}>Pre-Intervention Baseline</span>
-                <span className={styles.simResultCard}>
-                  <strong className={styles.monoVal} style={{ fontSize: '1.4rem' }}>
-                    {primaryOppEval ? formatScore(primaryOppEval.baselineScore, 3) : 'N/A'}
-                  </strong>
-                </span>
+                <strong className={styles.monoVal} style={{ fontSize: '1.4rem' }}>
+                  {primaryOppEval ? formatScore(primaryOppEval.baselineScore, 3) : 'N/A'}
+                </strong>
               </div>
 
               <div className={styles.simResultCard}>
                 <span className={styles.miniMetricLabel}>Projected Simulated Readiness</span>
-                <span className={styles.simResultCard}>
-                  <strong className={styles.monoVal} style={{ fontSize: '1.4rem', color: '#34d399' }}>
-                    {primaryOppEval ? formatScore(primaryOppEval.projectedScore, 3) : 'N/A'}
-                  </strong>
-                </span>
+                <strong className={styles.monoVal} style={{ fontSize: '1.4rem', color: '#34d399' }}>
+                  {primaryOppEval ? formatScore(primaryOppEval.projectedScore, 3) : 'N/A'}
+                </strong>
               </div>
 
               <div className={styles.simResultCard}>
                 <span className={styles.miniMetricLabel}>Net Readiness Shift (ΔM)</span>
-                <span className={styles.simResultCard}>
-                  <strong
-                    className={styles.monoVal}
-                    style={{
-                      fontSize: '1.4rem',
-                      color:
-                        (primaryOppEval?.difference ?? 0) >= 0
-                          ? 'var(--accent-cyan)'
-                          : '#fb7185',
-                    }}
-                  >
-                    {primaryOppEval ? formatSignedScore(primaryOppEval.difference, 3) : 'N/A'}
-                  </strong>
-                </span>
+                <strong
+                  className={styles.monoVal}
+                  style={{
+                    fontSize: '1.4rem',
+                    color:
+                      (primaryOppEval?.difference ?? 0) >= 0
+                        ? 'var(--accent-cyan)'
+                        : '#fb7185',
+                  }}
+                >
+                  {primaryOppEval ? formatSignedScore(primaryOppEval.difference, 3) : 'N/A'}
+                </strong>
               </div>
 
               <div className={styles.simResultCard}>
-                <span className={styles.miniMetricLabel}>Background Decay Applied</span>
-                <span className={styles.simResultCard}>
-                  <strong className={styles.monoVal} style={{ fontSize: '1.4rem', color: '#f59e0b' }}>
-                    {formatScore(backgroundDecayMultiplier, 3)}
-                  </strong>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                    -{formatPercentage(1 - backgroundDecayMultiplier, 1)} support loss
-                  </span>
+                <span className={styles.miniMetricLabel}>
+                  {useSkillSpecificLambda ? 'Mean Background Decay' : 'Background Decay Applied'}
+                </span>
+                <strong className={styles.monoVal} style={{ fontSize: '1.4rem', color: '#f59e0b' }}>
+                  {formatScore(meanBackgroundDecayMultiplier, 3)}
+                </strong>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                  -{formatPercentage(1 - meanBackgroundDecayMultiplier, 1)} raw support loss
                 </span>
               </div>
             </div>
@@ -307,7 +342,7 @@ export function CounterfactualLongitudinalTab() {
             {/* Scientific Explanation Callout */}
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', background: 'rgba(0, 0, 0, 0.25)', padding: '0.85rem 1rem', borderRadius: 'var(--radius-sm)', borderLeft: '3px solid var(--accent-cyan)' }}>
               <strong>Real-Time Simulation Dynamics:</strong> Over {simHorizonMonths} months, non-reinforced capabilities experienced
-              exponential decay D({formatScore(timeHorizonYears, 2)} yr) = {formatScore(backgroundDecayMultiplier, 3)}.
+              pre-calibration exponential decay Ψ(x · D({formatScore(timeHorizonYears, 2)} yr)) (mean D = {formatScore(meanBackgroundDecayMultiplier, 3)}).
               Simultaneously, acquiring <strong>{selectedSkill.name}</strong> at σ* = {formatScore(customConfidence, 2)} yielded a net
               readiness shift of <strong>{primaryOppEval ? formatSignedScore(primaryOppEval.difference, 3) : 'N/A'}</strong> on {targetOpportunity.title}.
             </div>
@@ -379,11 +414,14 @@ export function CounterfactualLongitudinalTab() {
                 </thead>
                 <tbody>
                   {liveSimulationResult.simulatedCapabilities.map((cap) => {
-                    const isNewOrUpdated = cap.skillId === selectedSkill.id;
+                    const isTargetSkill = cap.skillId === selectedSkill.id;
                     const initialCap = selectedCandidateWrapper.twin.demonstratedCapabilities.find(
                       (c) => c.skillId === cap.skillId
                     );
                     const initialScore = initialCap ? initialCap.confidenceScore : 0;
+                    const decayInfo = skillDecayLookup.get(cap.skillId);
+                    const wasReplacedByIntervention =
+                      isTargetSkill && (!initialCap || cap.evidenceCount > initialCap.evidenceCount);
 
                     return (
                       <tr key={cap.id}>
@@ -391,18 +429,20 @@ export function CounterfactualLongitudinalTab() {
                         <td>{cap.category}</td>
                         <td className={styles.monoVal}>{formatScore(initialScore, 3)}</td>
                         <td className={styles.monoVal}>
-                          {isNewOrUpdated ? (
-                            <span style={{ color: 'var(--text-muted)' }}>— (Fresh)</span>
+                          {wasReplacedByIntervention ? (
+                            <span style={{ color: 'var(--text-muted)' }}>— (Fresh, λ={formatScore(cap.decayLambda, 2)})</span>
                           ) : (
-                            <span style={{ color: '#f59e0b' }}>{formatScore(backgroundDecayMultiplier, 3)}</span>
+                            <span style={{ color: '#f59e0b' }}>
+                              {formatScore(decayInfo?.decayMultiplier, 3)} (λ={formatScore(cap.decayLambda, 2)})
+                            </span>
                           )}
                         </td>
-                        <td className={styles.monoVal} style={{ color: isNewOrUpdated ? 'var(--accent-cyan)' : 'inherit', fontWeight: 700 }}>
+                        <td className={styles.monoVal} style={{ color: wasReplacedByIntervention ? 'var(--accent-cyan)' : 'inherit', fontWeight: 700 }}>
                           {formatScore(cap.confidenceScore, 3)}
                         </td>
                         <td style={{ textTransform: 'capitalize' }}>{cap.assessedLevel}</td>
                         <td>
-                          {isNewOrUpdated ? (
+                          {wasReplacedByIntervention ? (
                             <span className={`${styles.statusBadge} ${styles.badgeFulfilled}`}>
                               Intervention Target
                             </span>
@@ -637,7 +677,7 @@ export function CounterfactualLongitudinalTab() {
                     <th>Target Opportunity</th>
                     <th>Hypothetical Skill Intervention</th>
                     <th>Time Horizon</th>
-                    <th>Background Decay Multiplier</th>
+                    <th>Mean Decay Multiplier</th>
                     <th>Baseline Readiness M</th>
                     <th>Simulated Readiness M&apos;</th>
                     <th>Readiness Shift (ΔM)</th>

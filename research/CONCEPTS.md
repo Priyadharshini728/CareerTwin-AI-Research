@@ -91,9 +91,11 @@ The Career Twin serves as a digital sandbox for counterfactual inquiries:
 Formally:
 $$T' = \text{Simulate}(T, \Delta \mathcal{C}, \Delta t)$$
 The simulation predicts:
-1. Updated Capability Confidence Scores factoring in proposed evidence and natural temporal decay.
+1. Updated Capability Confidence Scores applying temporal decay **before** calibration ($\sigma'(k) = \Psi\big(x_k \cdot e^{-\lambda_k \Delta t}\big)$, using skill-specific velocity $\lambda_k$ where defined in the skill taxonomy and falling back to default $\lambda = 0.20$ when unspecified) alongside the proposed evidence intervention.
 2. Shift in market opportunity readiness scores $\mathcal{M}(T', O_k)$.
 3. Mitigation of future obsolescence risks.
+
+Note that scaling pre-calibration raw support $x_k = \sum_{j} w_j V(e_j) R(e_j) D(\Delta t_j)$ is mathematically identical to re-evaluating every underlying evidence item at $t_{\text{ref}} + \Delta t$, whereas multiplying an already-calibrated $\sigma(k)$ by $D(\Delta t)$ would underestimate retained confidence because $\Psi(\cdot)$ is strictly concave.
 
 ---
 

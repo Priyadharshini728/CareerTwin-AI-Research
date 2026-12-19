@@ -27,6 +27,7 @@ import {
   OPPORTUNITY_CLOUD_PLATFORM,
   OPPORTUNITY_DATA_SYSTEMS,
 } from './fixtures/opportunities';
+import { getSkillDecayLambdaMap } from './fixtures/skills';
 import { toTargetOpportunity } from '@/types/research';
 
 export interface BaselineVsProposedRow {
@@ -141,19 +142,10 @@ export interface FigureDatasets {
     fig2_evidenceAgeVsCCS: {
       x_label: 'Elapsed Evidence Age Δt (Years)';
       y_label: 'Mean Capability Confidence Score';
-      series: Array<{ ageYears: number; meanCCS: number; decayMultiplier: number }>;
+      lambdas: Record<string, number>;
+      series: Array<{ candidate: string; ageYears: number; meanCCS: number; decayMultiplier: number }>;
     };
-    fig3_evidenceQualityVsReadiness: {
-      x_label: 'Candidate Condition';
-      y_label: 'Career Readiness M(T, O)';
-      series: Array<{ condition: string; readiness: number }>;
-    };
-    fig4_skillImpactRanking: {
-      x_label: 'Skill Intervention';
-      y_label: 'Marginal Readiness Gain (SIS)';
-      series: Array<{ skillName: string; sis: number; projectedReadiness: number }>;
-    };
-    fig5_baselineVsProposedReadiness: {
+    fig3_baselineVsProposedReadiness: {
       x_label: 'Candidate Profile';
       y_label: 'Readiness / Match Score';
       series: Array<{
@@ -162,15 +154,31 @@ export interface FigureDatasets {
         proposedEvidenceReadiness: number;
       }>;
     };
+    fig4_skillImpactRanking: {
+      x_label: 'Skill Intervention';
+      y_label: 'Marginal Readiness Gain (SIS)';
+      series: Array<{ skillName: string; sis: number; projectedReadiness: number }>;
+    };
+    fig5_counterfactualComparison: {
+      x_label: 'Target Opportunity';
+      y_label: 'Career Readiness M(T, O)';
+      series: Array<{
+        opportunityId: string;
+        opportunityTitle: string;
+        baselineReadiness: number;
+        projectedReadiness: number;
+        difference: number;
+      }>;
+    };
     fig6_longitudinalTrajectory: {
       x_label: 'Timeline';
       y_label: 'Readiness Score';
       series: Array<{ stage: string; timestamp: string; readiness: number; meanCCS: number }>;
     };
-    fig7_counterfactualComparison: {
-      x_label: 'Intervention State';
-      y_label: 'Career Readiness';
-      series: Array<{ state: string; readiness: number }>;
+    fig7_evidenceQualityVsReadiness: {
+      x_label: 'Candidate Condition';
+      y_label: 'Career Readiness M(T, O)';
+      series: Array<{ condition: string; readiness: number }>;
     };
   };
 }
@@ -228,7 +236,8 @@ export function generateEvaluationArtifacts(): {
       if (cand.id === CANDIDATE_A_DECLARED_ONLY.id) {
         note = 'Baseline over-rates ungrounded claims (100% keyword match); Proposed detects 0 evidence and applies unverified risk penalty.';
       } else if (cand.id === CANDIDATE_D_STALE_EVIDENCE.id) {
-        note = 'Baseline ignores 5-year staleness; Proposed applies temporal decay D(Δt)=0.368.';
+        const dDecay = experiments.experiment3.outputs.candidateDStale.averageDecayMultiplier;
+        note = `Baseline ignores 5-year staleness; Proposed applies per-skill temporal decay (mean D(Δt)=${dDecay.toFixed(3)}).`;
       } else if (cand.id === CANDIDATE_B_MODERATE_EVIDENCE.id) {
         note = 'Baseline grants full match; Proposed requires threshold mastery, identifying partial evidence.';
       } else {
@@ -290,14 +299,21 @@ export function generateEvaluationArtifacts(): {
     },
   ];
 
-  // Table B: Evidence Quality
+  // Table B: Evidence Quality (all metrics dynamically computed from fixtures)
   const e2 = experiments.experiment2.outputs;
+  const meanRelB =
+    CANDIDATE_B_MODERATE_EVIDENCE.evidenceList.reduce((s, e) => s + e.relevanceScore, 0) /
+    CANDIDATE_B_MODERATE_EVIDENCE.evidenceList.length;
+  const meanRelC =
+    CANDIDATE_C_STRONG_EVIDENCE.evidenceList.reduce((s, e) => s + e.relevanceScore, 0) /
+    CANDIDATE_C_STRONG_EVIDENCE.evidenceList.length;
+
   const tableB = [
     {
       candidate: 'Candidate B (Moderate Evidence)',
       evidenceTier: 'Course Capstone & Introductory PRs',
       meanVerifiability: e2.candidateBModerate.averageVerifiability,
-      meanRelevance: 0.56,
+      meanRelevance: meanRelB,
       meanCCS: e2.candidateBModerate.averageConfidence,
       readinessScore: e2.candidateBModerate.readinessScore,
       qualityGainCCS: 0.0,
@@ -307,7 +323,7 @@ export function generateEvaluationArtifacts(): {
       candidate: 'Candidate C (Strong Evidence)',
       evidenceTier: 'Production Repositories, Hardened PRs & Benchmarks',
       meanVerifiability: e2.candidateCStrong.averageVerifiability,
-      meanRelevance: 0.90,
+      meanRelevance: meanRelC,
       meanCCS: e2.candidateCStrong.averageConfidence,
       readinessScore: e2.candidateCStrong.readinessScore,
       qualityGainCCS: e2.confidenceGainFromStrongEvidence,
@@ -317,12 +333,19 @@ export function generateEvaluationArtifacts(): {
 
   // Table C: Temporal Decay
   const e3 = experiments.experiment3.outputs;
+  const e3LambdaValues = Object.values(e3.lambdaValuesApplied);
+  const e3MeanLambda =
+    e3LambdaValues.length > 0
+      ? e3LambdaValues.reduce((s, v) => s + v, 0) / e3LambdaValues.length
+      : 0.2;
+  const e3RecentAge =
+    (experiments.experiment3.inputs as { recentElapsedYears?: number }).recentElapsedYears ?? 0.0849;
   const tableC = [
     {
       candidate: 'Candidate C (Recent Evidence)',
-      evidenceAgeYears: 0.083, // ~1 month
-      decayLambda: 0.2,
-      theoreticalDecayMultiplier: 1.0,
+      evidenceAgeYears: e3RecentAge,
+      decayLambda: e3MeanLambda,
+      theoreticalDecayMultiplier: e3.candidateCRecent.averageDecayMultiplier,
       meanCCS: e3.candidateCRecent.averageConfidence,
       readinessScore: e3.candidateCRecent.readinessScore,
       confidenceDepreciation: 0.0,
@@ -331,8 +354,8 @@ export function generateEvaluationArtifacts(): {
     {
       candidate: 'Candidate D (Stale Evidence 5yr)',
       evidenceAgeYears: e3.elapsedYears,
-      decayLambda: 0.2,
-      theoreticalDecayMultiplier: Math.exp(-0.2 * e3.elapsedYears),
+      decayLambda: e3MeanLambda,
+      theoreticalDecayMultiplier: e3.candidateDStale.averageDecayMultiplier,
       meanCCS: e3.candidateDStale.averageConfidence,
       readinessScore: e3.candidateDStale.readinessScore,
       confidenceDepreciation: e3.averageConfidenceDepreciation,
@@ -340,15 +363,19 @@ export function generateEvaluationArtifacts(): {
     },
   ];
 
-  // Table D: Skill Gaps
+  // Table D: Skill Gaps (uses actual requirement threshold and weight from fixture)
   const e4 = experiments.experiment4.outputs.detailedAnalysis;
+  const cloudReqById = new Map(
+    OPPORTUNITY_CLOUD_PLATFORM.requirements.map((r) => [r.id, r])
+  );
   const tableD = e4.requirementDetails.map((req) => {
     const gapItem = e4.gapItems.find((g) => g.skillName === req.skillName);
+    const fixtureReq = cloudReqById.get(req.requirementId);
     return {
       requirementId: req.requirementId,
       skillName: req.skillName,
-      requiredThreshold: gapItem ? gapItem.requiredCapabilityThreshold : req.candidateCapabilityScore ?? 0,
-      weight: 1.0,
+      requiredThreshold: fixtureReq?.requiredThreshold ?? gapItem?.requiredCapabilityThreshold ?? 0,
+      weight: fixtureReq?.weight ?? 1.0,
       candidateCapabilityScore: req.candidateCapabilityScore ?? 0,
       gapMagnitude: gapItem ? gapItem.gapMagnitude : 0,
       status: req.status,
@@ -370,20 +397,29 @@ export function generateEvaluationArtifacts(): {
     recommendedEvidenceType: item.recommendedEvidenceType,
   }));
 
-  // Table F: Counterfactual Simulation
+  // Table F: Counterfactual Simulation (includes ALL evaluated target opportunities)
   const e6 = experiments.experiment6.outputs;
-  const tableF = [
-    {
-      targetOpportunityId: e6.targetOpportunityId,
-      opportunityTitle: OPPORTUNITY_CLOUD_PLATFORM.title,
-      simulatedIntervention: `${e6.hypothesis.skillName} (${e6.hypothesis.projectedProficiency})`,
-      timeHorizonMonths: e6.hypothesis.timeHorizonMonths,
-      baselineReadiness: e6.baselineReadiness,
-      projectedReadiness: e6.projectedReadiness,
-      readinessShiftDelta: e6.readinessShift,
-      temporalDecayFactorApplied: Math.exp(-0.2 * (e6.hypothesis.timeHorizonMonths / 12)),
-    },
-  ];
+  const oppTitleById = new Map(opportunities.map((o) => [o.opp.id, o.title]));
+  const e6NonTargetCaps = e6.simulationResult.simulatedCapabilities.filter(
+    (c) => c.skillId !== e6.hypothesis.skillId && c.decayLambda !== undefined
+  );
+  const e6MeanDecayMultiplier =
+    e6NonTargetCaps.length > 0
+      ? e6NonTargetCaps.reduce(
+          (s, c) => s + Math.exp(-(c.decayLambda ?? 0.2) * (e6.hypothesis.timeHorizonMonths / 12)),
+          0
+        ) / e6NonTargetCaps.length
+      : Math.exp(-0.2 * (e6.hypothesis.timeHorizonMonths / 12));
+  const tableF = e6.simulationResult.targetOpportunitiesEvaluated.map((oppEval) => ({
+    targetOpportunityId: oppEval.opportunityId,
+    opportunityTitle: oppTitleById.get(oppEval.opportunityId) ?? oppEval.opportunityId,
+    simulatedIntervention: `${e6.hypothesis.skillName} (${e6.hypothesis.projectedProficiency})`,
+    timeHorizonMonths: e6.hypothesis.timeHorizonMonths,
+    baselineReadiness: oppEval.baselineScore,
+    projectedReadiness: oppEval.projectedScore,
+    readinessShiftDelta: oppEval.difference,
+    temporalDecayFactorApplied: e6MeanDecayMultiplier,
+  }));
 
   // Table G: Longitudinal Evolution
   const e7 = experiments.experiment7.outputs;
@@ -453,43 +489,31 @@ export function generateEvaluationArtifacts(): {
         x_label: 'Mean Evidence Verifiability V(e)',
         y_label: 'Capability Confidence Score (CCS)',
         series: [
-          { candidate: 'Candidate A', verifiability: 0.0, ccs: 0.0 },
-          { candidate: 'Candidate B', verifiability: 0.55, ccs: e2.candidateBModerate.averageConfidence },
-          { candidate: 'Candidate C', verifiability: 0.905, ccs: e2.candidateCStrong.averageConfidence },
+          { candidate: 'Candidate A', verifiability: 0.0, ccs: e1.candidateA.averageConfidenceScore },
+          { candidate: 'Candidate B', verifiability: e2.candidateBModerate.averageVerifiability, ccs: e2.candidateBModerate.averageConfidence },
+          { candidate: 'Candidate C', verifiability: e2.candidateCStrong.averageVerifiability, ccs: e2.candidateCStrong.averageConfidence },
         ],
       },
       fig2_evidenceAgeVsCCS: {
         x_label: 'Elapsed Evidence Age Δt (Years)',
         y_label: 'Mean Capability Confidence Score',
+        lambdas: e3.lambdaValuesApplied,
         series: [
-          { ageYears: 0.083, meanCCS: e3.candidateCRecent.averageConfidence, decayMultiplier: 1.0 },
           {
-            ageYears: 5.0,
+            candidate: 'Candidate C (Recent)',
+            ageYears: e3RecentAge,
+            meanCCS: e3.candidateCRecent.averageConfidence,
+            decayMultiplier: e3.candidateCRecent.averageDecayMultiplier,
+          },
+          {
+            candidate: 'Candidate D (Stale 5yr)',
+            ageYears: e3.elapsedYears,
             meanCCS: e3.candidateDStale.averageConfidence,
-            decayMultiplier: Math.exp(-0.2 * 5.0),
+            decayMultiplier: e3.candidateDStale.averageDecayMultiplier,
           },
         ],
       },
-      fig3_evidenceQualityVsReadiness: {
-        x_label: 'Candidate Condition',
-        y_label: 'Career Readiness M(T, O)',
-        series: [
-          { condition: 'Declared Only (A)', readiness: backendRowA.proposedReadinessScore },
-          { condition: 'Moderate Evidence (B)', readiness: backendRowB.proposedReadinessScore },
-          { condition: 'Strong Evidence (C)', readiness: backendRowC.proposedReadinessScore },
-          { condition: 'Stale 5yr (D)', readiness: backendRowD.proposedReadinessScore },
-        ],
-      },
-      fig4_skillImpactRanking: {
-        x_label: 'Skill Intervention',
-        y_label: 'Marginal Readiness Gain (SIS)',
-        series: e5.rankedInterventions.map((item) => ({
-          skillName: item.skillName,
-          sis: item.marginalReadinessGain,
-          projectedReadiness: item.projectedReadinessScore,
-        })),
-      },
-      fig5_baselineVsProposedReadiness: {
+      fig3_baselineVsProposedReadiness: {
         x_label: 'Candidate Profile',
         y_label: 'Readiness / Match Score',
         series: [
@@ -515,6 +539,26 @@ export function generateEvaluationArtifacts(): {
           },
         ],
       },
+      fig4_skillImpactRanking: {
+        x_label: 'Skill Intervention',
+        y_label: 'Marginal Readiness Gain (SIS)',
+        series: e5.rankedInterventions.map((item) => ({
+          skillName: item.skillName,
+          sis: item.marginalReadinessGain,
+          projectedReadiness: item.projectedReadinessScore,
+        })),
+      },
+      fig5_counterfactualComparison: {
+        x_label: 'Target Opportunity',
+        y_label: 'Career Readiness M(T, O)',
+        series: e6.simulationResult.targetOpportunitiesEvaluated.map((oppEval) => ({
+          opportunityId: oppEval.opportunityId,
+          opportunityTitle: oppTitleById.get(oppEval.opportunityId) ?? oppEval.opportunityId,
+          baselineReadiness: oppEval.baselineScore,
+          projectedReadiness: oppEval.projectedScore,
+          difference: oppEval.difference,
+        })),
+      },
       fig6_longitudinalTrajectory: {
         x_label: 'Timeline',
         y_label: 'Readiness Score',
@@ -533,12 +577,14 @@ export function generateEvaluationArtifacts(): {
           },
         ],
       },
-      fig7_counterfactualComparison: {
-        x_label: 'Intervention State',
-        y_label: 'Career Readiness',
+      fig7_evidenceQualityVsReadiness: {
+        x_label: 'Candidate Condition',
+        y_label: 'Career Readiness M(T, O)',
         series: [
-          { state: 'Baseline (Pre-Intervention)', readiness: e6.baselineReadiness },
-          { state: 'Simulated 6mo Acquisition (T\')', readiness: e6.projectedReadiness },
+          { condition: 'Declared Only (A)', readiness: backendRowA.proposedReadinessScore },
+          { condition: 'Moderate Evidence (B)', readiness: backendRowB.proposedReadinessScore },
+          { condition: 'Strong Evidence (C)', readiness: backendRowC.proposedReadinessScore },
+          { condition: 'Stale 5yr (D)', readiness: backendRowD.proposedReadinessScore },
         ],
       },
     },

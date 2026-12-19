@@ -5,8 +5,15 @@ import styles from './dashboard.module.css';
 import {
   CANDIDATE_WRAPPERS,
   RESEARCH_OPPORTUNITIES,
+  SKILL_DECAY_LAMBDAS,
+  EXPERIMENT_REFERENCE_TIMESTAMP,
 } from '@/lib/researchData';
 import { calculateCareerReadiness } from '@/lib/twin/matching';
+import {
+  calculateElapsedYears,
+  calculateTemporalDecay,
+  confidenceToProficiencyLevel,
+} from '@/lib/twin/confidence';
 import { toTargetOpportunity } from '@/types/research';
 import {
   formatScore,
@@ -47,7 +54,7 @@ export function CapabilityAnalysisTab() {
       toTargetOpportunity(selectedOpportunity),
       {
         weights: { alpha: weightAlpha, beta: weightBeta, gamma: weightGamma },
-        evaluatedAt: '2026-06-01T00:00:00.000Z',
+        evaluatedAt: EXPERIMENT_REFERENCE_TIMESTAMP,
       }
     );
   }, [selectedWrapper.twin, selectedOpportunity, weightAlpha, weightBeta, weightGamma]);
@@ -290,14 +297,17 @@ export function CapabilityAnalysisTab() {
                 const demo = demonstratedMap.get(decl.id);
                 const ccs = demo ? demo.confidenceScore : 0;
                 const evidenceCount = demo ? demo.evidenceCount : 0;
+                const level = demo ? confidenceToProficiencyLevel(ccs) : undefined;
                 const status = demo
-                  ? ccs >= 0.70
-                    ? 'Verified Advanced'
-                    : 'Partially Verified'
+                  ? level === 'expert'
+                    ? 'Verified Expert'
+                    : level === 'advanced'
+                      ? 'Verified Advanced'
+                      : 'Partially Verified'
                   : 'Unverified Claim (0 Evidence)';
 
                 const badgeClass = demo
-                  ? ccs >= 0.70
+                  ? level === 'expert' || level === 'advanced'
                     ? styles.badgeFulfilled
                     : styles.badgePartial
                   : styles.badgeUnverified;
@@ -363,13 +373,9 @@ export function CapabilityAnalysisTab() {
           <div style={{ padding: '1.25rem' }}>
             <div className={styles.evidenceList}>
               {selectedWrapper.candidate.evidenceList.map((ev) => {
-                const recordedDate = new Date(ev.recordedAt);
-                const refDate = new Date('2026-06-01T00:00:00.000Z');
-                const ageYears = Math.max(
-                  0,
-                  (refDate.getTime() - recordedDate.getTime()) / (365.25 * 24 * 3600 * 1000)
-                );
-                const decayMultiplier = Math.exp(-0.2 * ageYears);
+                const ageYears = calculateElapsedYears(ev.recordedAt, EXPERIMENT_REFERENCE_TIMESTAMP);
+                const skillLambda = SKILL_DECAY_LAMBDAS[ev.skillId];
+                const decayMultiplier = calculateTemporalDecay(ageYears, skillLambda);
                 const rawProduct =
                   ev.weight * ev.verifiabilityScore * ev.relevanceScore * decayMultiplier;
 
@@ -378,14 +384,14 @@ export function CapabilityAnalysisTab() {
                     <div className={styles.evidenceItemHeader}>
                       <span className={styles.evidenceTypeBadge}>{ev.type.replace(/_/g, ' ')}</span>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                        {formatDate(ev.recordedAt)}
+                        {formatDate(ev.recordedAt)} • λ={formatScore(skillLambda, 2)}
                       </span>
                     </div>
                     <div className={styles.evidenceItemTitle}>{ev.title}</div>
                     <div className={styles.evidenceFactorsGrid}>
                       <div className={styles.factorCell}>
-                        <span className={styles.factorLabel}>Verifiability V(e)</span>
-                        <span className={styles.factorVal}>{formatScore(ev.verifiabilityScore, 2)}</span>
+                        <span className={styles.factorLabel}>Weight w / V(e)</span>
+                        <span className={styles.factorVal}>{formatScore(ev.weight, 2)} / {formatScore(ev.verifiabilityScore, 2)}</span>
                       </div>
                       <div className={styles.factorCell}>
                         <span className={styles.factorLabel}>Relevance R(e)</span>
@@ -393,12 +399,12 @@ export function CapabilityAnalysisTab() {
                       </div>
                       <div className={styles.factorCell}>
                         <span className={styles.factorLabel}>Decay D(Δt)</span>
-                        <span className={styles.factorVal}>{formatScore(decayMultiplier, 2)}</span>
+                        <span className={styles.factorVal}>{formatScore(decayMultiplier, 3)}</span>
                       </div>
                       <div className={styles.factorCell}>
                         <span className={styles.factorLabel}>Support Product</span>
                         <span className={styles.factorVal} style={{ color: 'var(--accent-cyan)' }}>
-                          {formatScore(rawProduct, 2)}
+                          {formatScore(rawProduct, 3)}
                         </span>
                       </div>
                     </div>
@@ -483,7 +489,12 @@ export function CapabilityAnalysisTab() {
                       </span>
                     </td>
                     <td style={{ fontSize: '0.825rem', color: 'var(--text-secondary)' }}>
-                      {detail.explanation}
+                      <div>{detail.explanation}</div>
+                      {detail.linkedEvidenceIds.length > 0 && (
+                        <div style={{ marginTop: '0.25rem', fontSize: '0.72rem', fontFamily: 'var(--font-mono)', color: 'var(--accent-cyan)' }}>
+                          Evidence: {detail.linkedEvidenceIds.join(', ')}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );

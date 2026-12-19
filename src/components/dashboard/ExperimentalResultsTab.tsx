@@ -5,8 +5,14 @@ import styles from './dashboard.module.css';
 import {
   CANDIDATE_WRAPPERS,
   RESEARCH_OPPORTUNITIES,
+  SKILL_DECAY_LAMBDAS,
+  EXPERIMENT_REFERENCE_TIMESTAMP,
   evaluationTablesData,
 } from '@/lib/researchData';
+import {
+  calculateTemporalDecay,
+  projectCapabilityConfidenceDecay,
+} from '@/lib/twin/confidence';
 import { rankSkillImpacts } from '@/lib/twin/impact';
 import { toTargetOpportunity } from '@/types/research';
 import { formatScore, formatSignedScore, formatPercentage } from '@/lib/dashboardUtils';
@@ -19,10 +25,41 @@ export function ExperimentalResultsTab() {
   // Interactive Temporal Decay State
   const [decayYears, setDecayYears] = useState<number>(2.5);
   const [decayLambda, setDecayLambda] = useState<number>(0.20);
+  const [useSkillSpecificLambda, setUseSkillSpecificLambda] = useState<boolean>(true);
 
-  // Computed Decay Multiplier & Half-Life
-  const liveDecayMultiplier = Math.exp(-decayLambda * decayYears);
-  const halfLifeYears = decayLambda > 0 ? Math.LN2 / decayLambda : Infinity;
+  // Base capabilities for Candidate C to show dynamic pre-calibration decay
+  const candC = CANDIDATE_WRAPPERS[2];
+
+  // Computed per-skill projections using the shared pre-calibration decay engine
+  const decayProjections = useMemo(() => {
+    return candC.twin.demonstratedCapabilities.map((cap) => {
+      const effectiveLambda = useSkillSpecificLambda
+        ? SKILL_DECAY_LAMBDAS[cap.skillId] ?? cap.decayLambda
+        : decayLambda;
+      const projection = projectCapabilityConfidenceDecay(cap, decayYears, {
+        lambdaDecay: effectiveLambda,
+      });
+      return { cap, projection };
+    });
+  }, [candC.twin.demonstratedCapabilities, decayYears, decayLambda, useSkillSpecificLambda]);
+
+  const meanDecayMultiplier = useMemo(() => {
+    if (decayProjections.length === 0) return calculateTemporalDecay(decayYears, decayLambda);
+    return (
+      decayProjections.reduce((sum, item) => sum + item.projection.decayMultiplier, 0) /
+      decayProjections.length
+    );
+  }, [decayProjections, decayYears, decayLambda]);
+
+  const meanEffectiveLambda = useMemo(() => {
+    if (decayProjections.length === 0) return decayLambda;
+    return (
+      decayProjections.reduce((sum, item) => sum + item.projection.lambdaUsed, 0) /
+      decayProjections.length
+    );
+  }, [decayProjections, decayLambda]);
+
+  const halfLifeYears = meanEffectiveLambda > 0 ? Math.LN2 / meanEffectiveLambda : Infinity;
 
   // Interactive SIS Ranker State
   const [sisCandidateId, setSisCandidateId] = useState<string>(CANDIDATE_WRAPPERS[2].id); // Candidate C
@@ -34,11 +71,10 @@ export function ExperimentalResultsTab() {
     RESEARCH_OPPORTUNITIES.find((o) => o.id === sisOpportunityId) ?? RESEARCH_OPPORTUNITIES[1];
 
   const liveRankedImpacts = useMemo(() => {
-    return rankSkillImpacts(selectedSisCandidate.twin, toTargetOpportunity(selectedSisOpp));
+    return rankSkillImpacts(selectedSisCandidate.twin, toTargetOpportunity(selectedSisOpp), {
+      evaluatedAt: EXPERIMENT_REFERENCE_TIMESTAMP,
+    });
   }, [selectedSisCandidate.twin, selectedSisOpp]);
-
-  // Base capabilities for Candidate C to show dynamic decay
-  const candC = CANDIDATE_WRAPPERS[2];
 
   return (
     <div className={styles.section} role="tabpanel" id="panel-experiments" aria-labelledby="tab-experiments">
@@ -170,8 +206,12 @@ export function ExperimentalResultsTab() {
 
           <div className={styles.controlField}>
             <label className={styles.controlLabel}>
-              <span>Decay Parameter (λ)</span>
-              <span className={styles.controlValueBadge}>{formatScore(decayLambda, 2)} / yr</span>
+              <span>{useSkillSpecificLambda ? 'Taxonomy λ (Per-Skill)' : 'Uniform Override λ'}</span>
+              <span className={styles.controlValueBadge}>
+                {useSkillSpecificLambda
+                  ? `Mean ${formatScore(meanEffectiveLambda, 2)} / yr`
+                  : `${formatScore(decayLambda, 2)} / yr`}
+              </span>
             </label>
             <input
               type="range"
@@ -180,12 +220,19 @@ export function ExperimentalResultsTab() {
               step="0.05"
               className={styles.sliderControl}
               value={decayLambda}
+              disabled={useSkillSpecificLambda}
               onChange={(e) => setDecayLambda(parseFloat(e.target.value))}
             />
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-              <span>0.05 (Slow Drift)</span>
-              <span>0.20 (Benchmark Default)</span>
-              <span>0.40 (Rapid Obsolescence)</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={useSkillSpecificLambda}
+                  onChange={(e) => setUseSkillSpecificLambda(e.target.checked)}
+                />
+                Use skill-specific λ (taxonomy)
+              </label>
+              <span>{useSkillSpecificLambda ? 'Python 0.15 • SQL 0.10 • Docker 0.25' : '0.05–0.40 override'}</span>
             </div>
           </div>
         </div>
@@ -193,17 +240,21 @@ export function ExperimentalResultsTab() {
         {/* Dynamic Multiplier & Half-Life Output */}
         <div className={styles.simResultsGrid}>
           <div className={styles.simResultCard}>
-            <span className={styles.miniMetricLabel}>Decay Multiplier D(Δt)</span>
+            <span className={styles.miniMetricLabel}>
+              {useSkillSpecificLambda ? 'Mean Decay Multiplier D(Δt)' : 'Decay Multiplier D(Δt)'}
+            </span>
             <span className={styles.monoVal} style={{ fontSize: '1.4rem', color: '#f59e0b' }}>
-              {formatScore(liveDecayMultiplier, 4)}
+              {formatScore(meanDecayMultiplier, 4)}
             </span>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-              Remaining Raw Weight: {formatPercentage(liveDecayMultiplier, 1)}
+              Remaining Raw Weight: {formatPercentage(meanDecayMultiplier, 1)}
             </span>
           </div>
 
           <div className={styles.simResultCard}>
-            <span className={styles.miniMetricLabel}>Obsolescence Half-Life (t½)</span>
+            <span className={styles.miniMetricLabel}>
+              {useSkillSpecificLambda ? 'Mean Half-Life (t½)' : 'Obsolescence Half-Life (t½)'}
+            </span>
             <span className={styles.monoVal} style={{ fontSize: '1.4rem', color: 'var(--accent-cyan)' }}>
               {formatScore(halfLifeYears, 2)} Years
             </span>
@@ -213,12 +264,12 @@ export function ExperimentalResultsTab() {
           </div>
 
           <div className={styles.simResultCard}>
-            <span className={styles.miniMetricLabel}>Depreciation Delta</span>
+            <span className={styles.miniMetricLabel}>Raw Support Depreciation</span>
             <span className={styles.monoVal} style={{ fontSize: '1.4rem', color: '#fb7185' }}>
-              -{formatPercentage(1 - liveDecayMultiplier, 1)}
+              -{formatPercentage(1 - meanDecayMultiplier, 1)}
             </span>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-              Raw Support Discount
+              Applied Before Ψ(x) Calibration
             </span>
           </div>
         </div>
@@ -226,31 +277,38 @@ export function ExperimentalResultsTab() {
         {/* Dynamic Skill Depreciation Table */}
         <div style={{ marginTop: '0.5rem' }}>
           <span style={{ fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-            Simulated Decay on Candidate C Production Competencies:
+            Pre-Calibration Decay Projection on Candidate C: CCS&apos; = Ψ(x · exp(-λ · Δt))
           </span>
           <div className={styles.tableResponsive} style={{ marginTop: '0.4rem' }}>
             <table className={styles.dataTable}>
               <thead>
                 <tr>
                   <th>Competency</th>
-                  <th>Fresh Baseline CCS (Δt=0)</th>
-                  <th>Applied Multiplier D(Δt)</th>
-                  <th>Decayed Simulated CCS</th>
+                  <th>Baseline CCS (t_ref)</th>
+                  <th>Skill λ</th>
+                  <th>Applied D(Δt)</th>
+                  <th>Raw x → x&apos;</th>
+                  <th>Projected CCS Ψ(x&apos;)</th>
                   <th>Senior Role Threshold (θ=0.70)</th>
                 </tr>
               </thead>
               <tbody>
-                {candC.twin.demonstratedCapabilities.map((cap) => {
-                  const decayedScore = cap.confidenceScore * liveDecayMultiplier;
-                  const isAboveThreshold = decayedScore >= 0.70;
+                {decayProjections.map(({ cap, projection }) => {
+                  const isAboveThreshold = projection.confidenceAfter >= 0.70;
 
                   return (
                     <tr key={cap.id}>
                       <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{cap.skillName}</td>
-                      <td className={styles.monoVal}>{formatScore(cap.confidenceScore, 3)}</td>
-                      <td className={styles.monoVal} style={{ color: '#f59e0b' }}>{formatScore(liveDecayMultiplier, 3)}</td>
+                      <td className={styles.monoVal}>{formatScore(projection.confidenceBefore, 3)}</td>
+                      <td className={styles.monoVal}>{formatScore(projection.lambdaUsed, 2)}</td>
+                      <td className={styles.monoVal} style={{ color: '#f59e0b' }}>
+                        {formatScore(projection.decayMultiplier, 3)}
+                      </td>
+                      <td className={styles.monoVal} style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                        {formatScore(projection.rawSupportBefore, 3)} → {formatScore(projection.rawSupportAfter, 3)}
+                      </td>
                       <td className={styles.monoVal} style={{ color: isAboveThreshold ? '#34d399' : '#fb7185', fontWeight: 700 }}>
-                        {formatScore(decayedScore, 3)}
+                        {formatScore(projection.confidenceAfter, 3)}
                       </td>
                       <td>
                         {isAboveThreshold ? (

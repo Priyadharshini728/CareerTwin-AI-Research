@@ -152,8 +152,8 @@ export function toJoinedEvidenceItem(evidence: ResearchEvidence): {
     link: {
       evidenceId: evidence.id,
       skillId: evidence.skillId,
-      weight: evidence.relevanceScore,
-      confidenceScore: evidence.weight,
+      weight: evidence.weight,
+      relevanceScore: evidence.relevanceScore,
     },
   };
 }

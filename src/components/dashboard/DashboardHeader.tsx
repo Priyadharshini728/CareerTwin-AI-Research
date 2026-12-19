@@ -2,8 +2,12 @@
 
 import React from 'react';
 import styles from './dashboard.module.css';
+import { experimentResultsJson } from '@/lib/researchData';
 
 export function DashboardHeader() {
+  const passed = experimentResultsJson.passedCount;
+  const total = experimentResultsJson.totalExperiments;
+
   return (
     <header className={styles.header}>
       <div className={styles.headerTop}>
@@ -12,7 +16,7 @@ export function DashboardHeader() {
             <span className={styles.ieeeBadge}>IEEE Conference Research Prototype</span>
             <span className={styles.statusPill}>
               <span className={styles.statusPulse} />
-              7/7 Experiments Mathematically Verified
+              {passed}/{total} Experiments Verified by Assertions
             </span>
           </div>
           <h1 className={styles.mainTitle}>CareerTwin AI — Research Dashboard</h1>
@@ -42,8 +46,8 @@ export function DashboardHeader() {
       <div className={styles.statsBar}>
         <div className={styles.statTile}>
           <span className={styles.statLabel}>Controlled Experiments</span>
-          <span className={styles.statValue}>7 / 7</span>
-          <span className={styles.statDetail}>100% Verified Deterministic</span>
+          <span className={styles.statValue}>{passed} / {total}</span>
+          <span className={styles.statDetail}>Assertion-Verified Suite</span>
         </div>
         <div className={styles.statTile}>
           <span className={styles.statLabel}>Synthetic Fixtures</span>
@@ -62,8 +66,8 @@ export function DashboardHeader() {
         </div>
         <div className={styles.statTile}>
           <span className={styles.statLabel}>Published Figures</span>
-          <span className={styles.statValue}>6 Figures</span>
-          <span className={styles.statDetail}>Matplotlib Publication DPI</span>
+          <span className={styles.statValue}>7 Figures</span>
+          <span className={styles.statDetail}>Matplotlib Publication 300 DPI</span>
         </div>
       </div>
     </header>

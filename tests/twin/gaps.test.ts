@@ -131,5 +131,45 @@ describe('Skill-Gap Analysis Engine', () => {
       // Overall gap magnitude is average of all requirement gaps: (0 + 0.20 + 0.75 + 0.50) / 4 = 1.45 / 4 = 0.3625
       expect(analysis.overallGapMagnitude).toBeCloseTo(0.3625, 4);
     });
+
+    it('populates linkedEvidenceIds from supporting demonstrated capability provenance', () => {
+      const twin: CareerTwinProfile = {
+        id: 'twin-provenance',
+        userId: 'user-p',
+        title: 'Engineer',
+        createdAt: '2025-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        declaredSkills: [],
+        demonstratedCapabilities: [
+          {
+            id: 'cap-dist',
+            skillId: 'skill-dist-sys',
+            skillName: 'Distributed Systems',
+            category: 'backend',
+            assessedLevel: 'advanced',
+            confidenceScore: 0.82,
+            evidenceCount: 2,
+            evidenceIds: ['ev-raft-repo', 'ev-log-pr'],
+          },
+          {
+            id: 'cap-k8s',
+            skillId: 'skill-k8s',
+            skillName: 'Kubernetes',
+            category: 'devops',
+            assessedLevel: 'intermediate',
+            confidenceScore: 0.45,
+            evidenceCount: 1,
+            evidenceIds: ['ev-helm-chart'],
+          },
+        ],
+      };
+
+      const analysis = analyzeSkillGaps(twin, mockOpportunity);
+      const reqMap = new Map(analysis.requirementDetails.map((r) => [r.requirementId, r]));
+
+      expect(reqMap.get('req-dist-sys')?.linkedEvidenceIds).toEqual(['ev-raft-repo', 'ev-log-pr']);
+      expect(reqMap.get('req-k8s')?.linkedEvidenceIds).toEqual(['ev-helm-chart']);
+      expect(reqMap.get('req-graphql')?.linkedEvidenceIds).toEqual([]);
+    });
   });
 });

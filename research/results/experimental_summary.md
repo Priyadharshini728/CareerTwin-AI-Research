@@ -1,19 +1,20 @@
 # CareerTwin AI — Experimental Evaluation Summary
 
 > **Benchmark Evaluation Report for IEEE Conference Paper**  
-> **Status:** Completed & Mathematically Verified  
-> **Evaluation Mode:** Controlled Synthetic Benchmark Fixtures (Deterministic Sensitivity Analysis)
+> **Status:** Assertion-Verified (`7/7` experiments passed automated mathematical checks)  
+> **Evaluation Mode:** Controlled Synthetic Benchmark Fixtures (Deterministic Sensitivity Analysis)  
+> **Source of Truth:** Regenerated directly from `research/results/experiment_results.json` and `research/results/evaluation_tables.json` (Phase 1B).
 
 ---
 
 ## Executive Abstract
 
-Traditional applicant tracking and talent platforms rely predominantly on self-declared keyword matching, failing to differentiate between unverified claims, student-level capstones, production-grade contributions, and chronologically decayed expertise. 
+Traditional applicant tracking and talent platforms rely predominantly on self-declared keyword matching, failing to differentiate between unverified claims, student-level capstones, production-grade contributions, and chronologically decayed expertise.
 
 This experimental suite evaluates the **CareerTwin AI** mathematical framework across seven controlled scenarios and compares it against a conventional keyword-matching baseline model:
 $$\text{BaselineMatch}(T, O) = \frac{\sum_{r \in \text{DeclaredOverlap}} w_r}{\sum_{r \in \text{Req}(O)} w_r}$$
 
-All experiments are executed deterministically on controlled fixtures (`Candidates A, B, C, D`) across three parameterized opportunity archetypes.
+All experiments are executed deterministically on controlled synthetic fixtures (`Candidates A, B, C, D`) across three parameterized opportunity archetypes, applying **pre-calibration exponential temporal decay** $D(\Delta t) = e^{-\lambda_k \Delta t}$ with skill-specific taxonomy velocities $\lambda_k$ (`sql: 0.10`, `python: 0.15`, `distributed-systems: 0.20`, `docker: 0.25`, `kubernetes: 0.30`).
 
 ---
 
@@ -32,172 +33,125 @@ All experiments are executed deterministically on controlled fixtures (`Candidat
 
 ### Experiment 1: Declared Skills Only vs. Evidence-Supported Skills
 
-* **Research Question (RQ1):** Does the CareerTwin model effectively penalize self-declared claims lacking empirical evidence while rewarding verifiable artifact provenance?
-* **Experimental Setup:**
-  * **Candidate A:** 5 declared skills, 0 supporting evidence artifacts.
-  * **Candidate C:** 5 identical declared skills, supported by 6 verified repository and assessment artifacts ($V \in [0.85, 0.95]$).
-  * **Target Opportunity:** Senior Distributed Systems Engineer (Total weight $W = 5.5$).
-* **Measured Variables:**
-  * Number of demonstrated capability nodes ($|\mathcal{C}|$)
-  * Mean Capability Confidence Score ($\bar{\sigma}$)
-  * Unverified Risk Score ($\text{Risk}_{\text{unverified}}$)
-  * Career Readiness Score ($\mathcal{M}(T, O)$)
-* **Observed Results:**
-  * **Candidate A:** $|\mathcal{C}| = 0$, $\bar{\sigma} = 0.000$, $\text{Risk} = 0.850$, $\mathcal{M} = 0.000$.
-  * **Candidate C:** $|\mathcal{C}| = 4$, $\bar{\sigma} = 0.643$, $\text{Risk} = 0.075$, $\mathcal{M} = 0.517$.
+* **Target Opportunity:** Senior Distributed Systems Engineer (Total weight $W = 5.5$).
+* **Observed Results (`experiment_results.json`):**
+  * **Candidate A (Declared Only, 0 artifacts):** $|\mathcal{C}| = 0$, $\bar{\sigma} = 0.000$, $\text{Risk} = 0.850$, $\mathcal{M} = 0.000$.
+  * **Candidate C (Strong Evidence, 6 artifacts):** $|\mathcal{C}| = 4$, $\bar{\sigma} = 0.644$, $\text{Risk} = 0.074$, $\mathcal{M} = 0.517$.
   * **Readiness Delta:** $\Delta\mathcal{M} = +0.517$.
-  * **Baseline Comparison:** Conventional keyword baseline rated **both candidates identically at 1.000 (100% match)**.
-* **Interpretation:**
-  The baseline model exhibits severe keyword-inflation vulnerability, granting a perfect score to Candidate A despite zero verifiable proof. The CareerTwin model detects the absence of empirical evidence, sets demonstrated confidence to zero, applies unverified risk penalties, and reserves high readiness exclusively for Candidate C.
-* **Limitations:**
-  Candidate A had literally zero evidence. In real-world environments, candidates often possess noisy, fragmented, or ambiguous signals.
+  * **Baseline Comparison:** Conventional keyword baseline rated **both candidates identically at `1.000` (100% match)**.
 
 ---
 
 ### Experiment 2: Moderate Evidence Quality vs. Strong Evidence Quality
 
-* **Research Question (RQ2):** How sensitively does the Capability Confidence Score respond to variations in evidence verifiability $V(e)$ and domain relevance $R(e)$?
-* **Experimental Setup:**
-  * **Candidate B:** 4 introductory capstone artifacts with moderate verifiability ($\bar{V} = 0.550$, $\bar{R} = 0.560$).
-  * **Candidate C:** 6 production open-source and benchmark artifacts with high verifiability ($\bar{V} = 0.905$, $\bar{R} = 0.900$).
-  * Both candidates have recent evidence ($\Delta t \approx 1$ month).
-* **Measured Variables:**
-  * Raw support sum ($\sum w V R D$)
-  * Calibrated confidence ($\sigma(k) = \Psi(x)$)
-  * Role readiness ($\mathcal{M}(T, O)$)
+* **Experimental Setup (`evaluation_tables.json`, Table B):**
+  * **Candidate B (Moderate):** 4 introductory capstone artifacts ($\bar{V} = 0.550$, $\bar{R} = 0.5625$, $\Delta t = 0.0849$ yr).
+  * **Candidate C (Strong):** 6 production/assessment artifacts ($\bar{V} = 0.905$, $\bar{R} = 0.8833$, $\Delta t = 0.0849$ yr).
 * **Observed Results:**
-  * **Candidate B:** Mean CCS $\bar{\sigma} = 0.245$, Readiness $\mathcal{M} = 0.000$ (competencies fell below threshold $\theta \ge 0.60$).
-  * **Candidate C:** Mean CCS $\bar{\sigma} = 0.643$, Readiness $\mathcal{M} = 0.517$.
-  * **Quality Gains:** $\Delta\bar{\sigma} = +0.398$, $\Delta\mathcal{M} = +0.517$.
-* **Interpretation:**
-  Because the calibration function $\Psi(x) = 1 - e^{-x/\kappa}$ operates on the product $w \cdot V \cdot R \cdot D$, student capstone evidence accumulates insufficient raw support to cross senior threshold criteria ($\theta = 0.70 - 0.75$). Strong, multi-source evidence successfully clears threshold hurdles.
-* **Limitations:**
-  Verifiability scores $V(e)$ were parameterized based on artifact tier (e.g. static repo vs. standardized test) rather than automated code analysis metrics.
+  * **Candidate B:** Mean CCS $\bar{\sigma} = 0.246$ (`0.2459`), Readiness $\mathcal{M} = 0.000$ (all competencies fall below role thresholds $\theta \ge 0.60$).
+  * **Candidate C:** Mean CCS $\bar{\sigma} = 0.644$ (`0.6439`), Readiness $\mathcal{M} = 0.517$ (`0.5173`).
+  * **Quality Gains:** $\Delta\bar{\sigma} = +0.398$ (`+0.3981`), $\Delta\mathcal{M} = +0.517$ (`+0.5173`).
 
 ---
 
-### Experiment 3: Recent Evidence vs. Stale Evidence (Temporal Decay)
+### Experiment 3: Recent Evidence vs. Stale Evidence (Per-Skill Temporal Decay)
 
-* **Research Question (RQ3):** Does exponential decay $D(\Delta t) = e^{-\lambda \Delta t}$ realistically capture skill depreciation over time without confounding variables?
 * **Experimental Setup:**
-  * **Candidate C:** Recent strong evidence ($\Delta t = 0.083$ years $\approx 1$ month).
-  * **Candidate D:** Exact identical evidence artifacts, but recorded $\Delta t = 5.0$ years prior.
-  * Decay velocity $\lambda = 0.20$ per year (half-life $t_{1/2} = \ln(2)/0.20 \approx 3.47$ years).
-* **Measured Variables:**
-  * Theoretical decay multiplier $D(5.0) = e^{-0.20 \times 5.0} = e^{-1.0} \approx 0.3679$
-  * Mean CCS ($\bar{\sigma}$)
-  * Opportunity Readiness ($\mathcal{M}$)
+  * **Candidate C (Recent):** Evidence age $\Delta t = 0.0849$ yr (31 days).
+  * **Candidate D (Stale):** Identical artifacts, evidence age $\Delta t = 4.9993$ yr ($\approx 5.0$ yr).
+  * **Skill-Specific Decay Velocities $\lambda_k$:** `skill-sql = 0.10`, `skill-python = 0.15`, `skill-distributed-systems = 0.20`, `skill-docker = 0.25` (mean $\bar{\lambda} = 0.175$).
 * **Observed Results:**
-  * **Candidate C (Recent):** $\bar{\sigma} = 0.643$, $\mathcal{M} = 0.517$.
-  * **Candidate D (Stale):** $\bar{\sigma} = 0.334$, $\mathcal{M} = 0.060$.
-  * **Depreciation Losses:** $\Delta\bar{\sigma} = -0.309$ ($-48.1\%$), $\Delta\mathcal{M} = -0.457$ ($-88.4\%$).
-  * **Baseline Comparison:** Keyword baseline rated **both candidates identically at 1.000**.
-* **Interpretation:**
-  Over 5 years without recorded refresh, raw support decays to $36.8\%$ of initial value. This drops capabilities below senior threshold levels, demonstrating how the model protects hiring systems against stale claims.
-* **Limitations:**
-  Constant decay velocity $\lambda$ was assumed across all skills in this test. In practice, fundamental conceptual skills decay slower than fast-moving framework tools.
+  * **Candidate C (Recent):** Mean $D(\Delta t) = 0.9853$, $\bar{\sigma} = 0.644$ (`0.6439`), $\mathcal{M} = 0.517$ (`0.5173`).
+  * **Candidate D (Stale):** Mean $D(\Delta t) = 0.4334$, $\bar{\sigma} = 0.376$ (`0.3759`), $\mathcal{M} = 0.087$ (`0.0870`).
+  * **Depreciation Losses:** $\Delta\bar{\sigma} = -0.268$ (`-41.6%`), $\Delta\mathcal{M} = -0.430$ (`-83.2%`).
+  * **Baseline Comparison:** Keyword baseline rated **both candidates identically at `1.000`**.
 
 ---
 
 ### Experiment 4: Explainable Skill-Gap Analysis
 
-* **Research Question (RQ4):** Does the gap operator $\mathcal{G}(T, O)$ provide unambiguous, explainable partitioning of competencies?
-* **Experimental Setup:**
-  * Candidate C evaluated against Cloud Platform Engineer (requires Kubernetes $\ge 0.75$, Docker $\ge 0.70$, Distributed Systems $\ge 0.70$, Python $\ge 0.60$).
-  * Candidate C has strong evidence in Docker, Distributed Systems, and Python, but only declared Kubernetes without evidence.
-* **Measured Variables:**
-  * Requirement match statuses (`fulfilled`, `partially_evidenced`, `unverified`, `missing`)
-  * Quantitative gap magnitude $\max(0, \theta_r - \sigma_r)$
-* **Observed Results:**
-  * **Fulfilled (2):** Distributed Systems ($\sigma = 0.799 \ge 0.700$), Python ($\sigma = 0.781 \ge 0.600$).
-  * **Partially Evidenced (1):** Docker ($\sigma = 0.472 < 0.700$, gap $= 0.228$).
-  * **Unverified (1):** Kubernetes ($\sigma = 0.000 < 0.750$, gap $= 0.750$).
+* **Target Opportunity:** Cloud Platform & Infrastructure Engineer (4 requirements: Kubernetes $\theta=0.75, w=2.5$; Docker $\theta=0.70, w=1.5$; Distributed Systems $\theta=0.70, w=1.5$; Python $\theta=0.60, w=1.0$).
+* **Observed Results (`tableD_skillGaps`, with populated `linkedEvidenceIds`):**
+  * **Fulfilled (2):** Distributed Systems ($\sigma = 0.799 \ge 0.700$), Python ($\sigma = 0.782 \ge 0.600$).
+  * **Partially Evidenced (1):** Docker & Containerization ($\sigma = 0.471 < 0.700$, gap $= 0.229$).
+  * **Unverified (1):** Kubernetes Orchestration ($\sigma = 0.000 < 0.750$, gap $= 0.750$, declared without evidence).
   * **Missing (0):** None.
-  * **Average Gap Magnitude:** $0.244$.
-* **Interpretation:**
-  The system produces an explainable diagnostic vector isolating exactly which competencies are fulfilled, which require reinforcement (Docker), and which are ungrounded claims (Kubernetes).
-* **Limitations:**
-  Threshold values $\theta$ were fixed constants rather than dynamic market-calibrated percentiles.
+  * **Average Gap Magnitude:** `0.245` (`0.2448`).
 
 ---
 
 ### Experiment 5: Skill Impact Score (SIS) Ranking
 
-* **Research Question (RQ5):** Can the marginal readiness derivative $\text{SIS}(k^* \mid T, O) = \mathcal{M}(T \cup \{k^*\}, O) - \mathcal{M}(T, O)$ correctly rank learning priorities by leverage?
-* **Experimental Setup:**
-  * Candidate C against Cloud Platform Engineer (Baseline readiness $\mathcal{M} = 0.253$).
-  * Evaluated interventions: Acquiring Kubernetes ($\theta = 0.75$, weight $w = 2.5$) vs. Reinforcing Docker ($\theta = 0.70$, weight $w = 1.5$).
-* **Measured Variables:**
-  * Projected readiness $\mathcal{M}'$
-  * Marginal gain $\text{SIS}$
-  * Verified delta vs. risk reduction
-* **Observed Results:**
-  1. **Rank 1: Kubernetes Orchestration:**  
-     $\text{SIS} = +0.317$, Projected $\mathcal{M}' = 0.570$ ($\Delta\text{Verified} = +0.385$, $\Delta\text{Risk} = -0.385$).
-  2. **Rank 2: Docker & Containerization:**  
-     $\text{SIS} = +0.130$, Projected $\mathcal{M}' = 0.383$ ($\Delta\text{Verified} = +0.231$, $\Delta\text{Risk} = -0.077$).
-* **Interpretation:**
-  Acquiring Kubernetes provides **$2.44\times$ greater leverage** than reinforcing Docker, because Kubernetes satisfies a dominant unfulfilled requirement while simultaneously extinguishing an unverified risk penalty.
-* **Limitations:**
-  SIS currently computes single-skill marginal utilities; combinatoric interaction effects among co-requisite skill pairs remain future work.
+* **Target Opportunity:** Cloud Platform & Infrastructure Engineer (Baseline readiness $\mathcal{M} = 0.253$ [`0.2526`], $W = 6.5$).
+* **Formula Identity Verified:** $\text{SIS} = 0.70 \cdot \Delta\text{Verified} + 0.30 \cdot \Delta\text{Potential} - 0.20 \cdot \Delta\text{Risk}$
+* **Observed Results (`experiment_results.json` & `tableE_skillImpactRanking`):**
+
+| Rank | Skill Intervention | Projected $\mathcal{M}'$ | $\text{SIS}$ ($\Delta\mathcal{M}$) | $\Delta\text{Verified}$ | $\Delta\text{Potential}$ | $\Delta\text{Risk}$ |
+|---:|---|---:|---:|---:|---:|---:|
+| **1** | **Kubernetes Orchestration** | `0.570` (`0.5699`) | **`+0.317`** (`+0.3173`) | `+0.385` (`+0.3846`) | `-0.058` (`-0.0577`) | **`-0.327`** (`-0.3269`) |
+| **2** | **Docker & Containerization** | `0.383` (`0.3827`) | **`+0.130`** (`+0.1301`) | `+0.231` (`+0.2308`) | `-0.155` (`-0.1552`) | **`-0.076`** (`-0.0755`) |
+
+* **Check:**
+  * Kubernetes: $0.70(0.384615) + 0.30(-0.057692) - 0.20(-0.326923) = +0.317308$.
+  * Docker: $0.70(0.230769) + 0.30(-0.155245) - 0.20(-0.075524) = +0.130070$.
+* **Leverage Ratio:** Acquiring Kubernetes yields **$2.44\times$** greater marginal readiness gain than reinforcing Docker.
 
 ---
 
 ### Experiment 6: Counterfactual What-If Career Simulation
 
-* **Research Question (RQ6):** Can the digital twin project readiness over a multi-month horizon while accounting for simultaneous growth and decay?
-* **Experimental Setup:**
-  * What-If hypothesis: Acquire advanced Kubernetes ($\sigma = 0.80$) over a 6-month horizon ($\Delta t = 0.5$ years).
-  * Existing capabilities undergo natural decay $e^{-0.20 \times 0.5} \approx 0.9048$.
-* **Measured Variables:**
-  * Baseline readiness: $\mathcal{M} = 0.253$.
-  * Projected readiness: $\mathcal{M}' = 0.563$.
-  * Counterfactual readiness shift: $\Delta\mathcal{M} = +0.310$.
-* **Observed Results:**
-  Even though non-reinforced capabilities experienced $9.5\%$ decay (e.g. Distributed Systems decayed from $0.799$ to $0.723$, but stayed above the $0.700$ threshold), the acquisition of Kubernetes drove a net readiness increase of $+0.310$.
-* **Interpretation:**
-  The counterfactual engine accurately balances affirmative skill intervention against ongoing background skill obsolescence.
-* **Limitations:**
-  The candidate is assumed to successfully achieve the targeted capability level within the 6-month window.
+* **Hypothesis:** Acquire `Kubernetes Orchestration` at confidence $\sigma^* = 0.80$ (`advanced` label, taxonomy category `DevOps & Infrastructure`, $\lambda = 0.30$) over a 6-month horizon ($\Delta t = 0.5$ yr) while existing skills undergo **pre-calibration decay** $\Psi(x \cdot e^{-\lambda_k \Delta t})$ (mean background multiplier $D = 0.9166$).
+* **Observed Results (`tableF_counterfactualSimulation`, all evaluated roles):**
+
+| Target Opportunity | Baseline $\mathcal{M}$ | Projected $\mathcal{M}'$ | Shift $\Delta\mathcal{M}$ |
+|---|---:|---:|---:|
+| **Cloud Platform & Infrastructure Engineer** | `0.253` (`0.2526`) | `0.563` (`0.5632`) | **`+0.311`** (`+0.3105`) |
+| **Senior Distributed Systems Engineer** | `0.517` (`0.5173`) | `0.509` (`0.5086`) | **`-0.009`** (`-0.0087`) |
+
+* **Key Fix Validated:** Under pre-calibration decay, Distributed Systems decays from `0.799` to `0.766` (remaining **above** the `0.75` Senior Backend threshold), preventing the artificial `-0.166` cliff caused by the earlier post-calibration decay bug.
 
 ---
 
 ### Experiment 7: Longitudinal Snapshot Evolution
 
-* **Research Question (RQ7):** Does longitudinal snapshot comparison $T(t_2)$ vs. $T(t_1)$ capture capability velocity and gap resolution over time?
-* **Experimental Setup:**
-  * **Snapshot 1 (Year 0):** Early-stage candidate (Candidate B profile, student capstone evidence, mean CCS $= 0.249$).
-  * **Snapshot 2 (Year 1):** Later-stage candidate (Candidate C profile, 1 year later, open-source Raft implementation and production PRs, mean CCS $= 0.643$).
-  * Opportunity: Senior Distributed Systems Engineer.
-* **Measured Variables:**
-  * Time elapsed: $365$ days.
-  * Capability trajectories ($\Delta\sigma$)
-  * Gap resolution list
-  * Readiness velocity: $\Delta\mathcal{M}$
-* **Observed Results:**
-  * Capabilities count increased from $4$ to $4$ with all $4$ capabilities demonstrating positive growth ($\Delta\bar{\sigma} = +0.394$).
-  * Gaps resolved: `[skill-distributed-systems, skill-python]`.
-  * Role readiness progressed from $\mathcal{M} = 0.000$ to $\mathcal{M}' = 0.517$ ($\Delta\mathcal{M} = +0.517$).
-* **Interpretation:**
-  The snapshot comparison mechanism provides a rigorous, immutable time-series record of professional capability growth, replacing arbitrary resume revisions with verifiable progress tracking.
-* **Limitations:**
-  Snapshots were synthetic checkpoints rather than continuous event-stream ingestion.
+* **Chronology Corrected:** Snapshot 1 (`2025-06-01`, `CANDIDATE_B_SNAPSHOT_2025`) uses evidence recorded on `2025-05-01` (31 days prior — zero future-dated artifacts). Snapshot 2 (`2026-06-01`, `CANDIDATE_C_STRONG_EVIDENCE`) uses evidence recorded on `2026-05-01` (31 days prior).
+* **Observed Results (`tableG_longitudinalEvolution`, Senior Distributed Systems Engineer):**
+  * Elapsed span: **`365` days**.
+  * Mean CCS: `0.246` (`0.2459`, matches EXP-02 Candidate B) $\rightarrow$ `0.644` (`0.6439`, $\Delta\bar{\sigma} = +0.398$).
+  * Role readiness: `0.000` $\rightarrow$ `0.517` (`0.5173`, $\Delta\mathcal{M} = +0.517$).
+  * Resolved gaps: `[skill-distributed-systems, skill-python]`.
 
 ---
 
-## Master Comparison: Keyword Baseline vs. CareerTwin Model
+## Master Comparison: Keyword Baseline vs. CareerTwin Model (Senior Backend)
 
-| Candidate Condition | Conventional Keyword Baseline | CareerTwin Proposed Model $\mathcal{M}(T, O)$ | Model Discrepancy ($\Delta$) | Root Cause / Mechanism |
-|---|---|---|---|---|
-| **Candidate A (Declared Only)** | **1.000 (100%)** | **0.000 (0%)** | **-1.000** | Keyword inflation penalized by unverified risk factor |
-| **Candidate B (Moderate Student)** | **1.000 (100%)** | **0.000 (0%)** | **-1.000** | Capstone evidence fails to meet senior threshold criteria |
-| **Candidate C (Strong Production)** | **1.000 (100%)** | **0.517 (52%)** | **-0.483** | Grounded verified capability cleared threshold |
-| **Candidate D (Stale 5-Year Evidence)** | **1.000 (100%)** | **0.060 (6%)** | **-0.940** | Temporal decay $D(5\text{yr})=0.368$ detected obsolescence |
+| Candidate Condition | Conventional Keyword Baseline | CareerTwin Proposed Model $\mathcal{M}(T, O)$ | Delta ($\Delta$) | Mechanism |
+|---|---:|---:|---:|---|
+| **Candidate A (Declared Only)** | `1.000` | `0.000` | `-1.000` | Zero evidence penalized by unverified risk (`0.850`) |
+| **Candidate B (Moderate Student)** | `1.000` | `0.000` | `-1.000` | Partial capstone evidence below thresholds (raw `< 0`) |
+| **Candidate C (Strong Production)** | `1.000` | `0.517` | `-0.483` | Grounded competencies meet core thresholds |
+| **Candidate D (Stale 5-Year Evidence)** | `1.000` | `0.087` | `-0.913` | Per-skill temporal decay (mean $D = 0.433$) |
 
 ---
 
-## Conclusion & IEEE Paper Relevance
+## Figures (`research/figures/output/` & `public/figures/`, 300 DPI)
 
-1. **Theoretical Soundness:** The mathematical formulas for CCS, temporal decay, explainable matching, and SIS operate deterministically and without numerical instability.
-2. **Discriminative Superiority over Keyword Matching:** While conventional keyword matching assigns an invariant $1.000$ score to all four candidates, CareerTwin differentiates between ungrounded claims ($0.000$), unverified student projects ($0.000$), verified production engineering ($0.517$), and stale legacy knowledge ($0.060$).
-3. **Reproducibility:** All data, tables, figures, and test suites are reproducible via `npm run research:experiments`, `python research/figures/generate_figures.py`, and `npm test`.
+All 7 datasets in `research/results/figure_data.json` map 1-to-1 to generated PNGs:
+1. `fig1_evidence_quality_vs_ccs.png` — Evidence Verifiability vs. Calibrated CCS.
+2. `fig2_temporal_decay_trajectory.png` — Separate subplots for Per-Skill Decay $D(\Delta t)$ and Mean CCS $\bar{\sigma}$ vs. Age.
+3. `fig3_baseline_vs_proposed_readiness.png` — Keyword Baseline vs. CareerTwin Readiness.
+4. `fig4_skill_impact_leverage.png` — Skill Impact Score (SIS) Leverage Ranking.
+5. `fig5_counterfactual_simulation.png` — 6-Month Counterfactual Simulation across both evaluated roles.
+6. `fig6_longitudinal_trajectory.png` — 12-Month Longitudinal Capability & Readiness Evolution.
+7. `fig7_evidence_quality_vs_readiness.png` — Evidence Condition vs. Career Readiness (Senior Backend).
+
+---
+
+## Reproducibility
+
+```bash
+npm test                     # Vitest unit & integration suite
+npm run typecheck            # TypeScript strict check
+npm run research:experiments # Runs EXP-01..07 + assertions, writes experiment_results.json, evaluation_tables.json, figure_data.json
+npm run research:figures     # Renders all 7 PNG figures at 300 DPI
+```

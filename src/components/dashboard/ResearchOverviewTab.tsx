@@ -83,18 +83,30 @@ export function ResearchOverviewTab() {
         </h2>
         <p className={styles.sectionDescription}>
           The mathematical engine was evaluated across seven controlled sensitivity scenarios using synthetic candidate fixtures
-          (Candidates A, B, C, D) and parameterized opportunity requirements. All 7 benchmarks executed with 100% mathematical verification.
+          (Candidates A, B, C, D) and parameterized opportunity requirements. Verification result:{' '}
+          <strong>
+            {experimentResultsJson.passedCount}/{experimentResultsJson.totalExperiments} experiments passed
+          </strong>{' '}
+          automated mathematical assertions.
         </p>
       </div>
 
       <div className={styles.experimentsGrid}>
-        {experiments.map((exp) => (
+        {experiments.map((exp) => {
+          const passed = exp.verification?.passed === true;
+          const summary = exp.verification
+            ? `${passed ? 'VERIFIED' : 'FAILED'} (${exp.verification.passedAssertions}/${exp.verification.totalAssertions})`
+            : 'UNVERIFIED';
+          return (
           <article key={exp.experimentId} className={styles.experimentCard}>
             <div className={styles.expHeader}>
               <span className={styles.expNumber}>EXP-0{exp.experimentNumber}</span>
-              <span className={styles.expStatus}>
+              <span
+                className={styles.expStatus}
+                style={passed ? undefined : { color: '#fb7185' }}
+              >
                 <span className={styles.statusPulse} />
-                VERIFIED
+                {summary}
               </span>
             </div>
             <h3 className={styles.expTitle}>{exp.title}</h3>
@@ -108,7 +120,8 @@ export function ResearchOverviewTab() {
               <strong>Validation:</strong> {exp.mathematicalValidationSummary}
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
 
       {/* Research Concept Roadmap (11 Pillars) */}

@@ -10,10 +10,13 @@ import { describe, it, expect } from 'vitest';
 import {
   CANDIDATE_WRAPPERS,
   RESEARCH_OPPORTUNITIES,
+  SKILL_DECAY_LAMBDAS,
+  SKILL_METADATA,
   LONGITUDINAL_SNAPSHOT_1,
   LONGITUDINAL_SNAPSHOT_2,
 } from '@/lib/researchData';
 import { simulateCounterfactualReadiness } from '@/lib/twin/simulation';
+import { projectCapabilityConfidenceDecay } from '@/lib/twin/confidence';
 import { compareLongitudinalSnapshots } from '@/lib/twin/longitudinal';
 import { rankSkillImpacts, calculateSkillImpactScore } from '@/lib/twin/impact';
 import { calculateCareerReadiness } from '@/lib/twin/matching';
@@ -46,7 +49,7 @@ describe('Interactive Dashboard Mathematical Engine Bindings', () => {
       expect(evalCloud.difference).toBeGreaterThan(0.30); // ~+0.310 readiness gain
     });
 
-    it('simulates natural background decay on unreinforced skills concurrently', () => {
+    it('simulates natural pre-calibration background decay on unreinforced skills concurrently', () => {
       const result = simulateCounterfactualReadiness(
         candidateC.twin,
         {
@@ -57,16 +60,30 @@ describe('Interactive Dashboard Mathematical Engine Bindings', () => {
           timeHorizonMonths: 12, // 1 year
         },
         [cloudPlatformOpp],
-        { lambdaDecay: 0.20, overrideProjectedConfidence: 0.80 }
+        {
+          skillDecayLambdas: SKILL_DECAY_LAMBDAS,
+          skillMetadata: SKILL_METADATA,
+          overrideProjectedConfidence: 0.80,
+        }
       );
 
-      // Existing skill: Distributed Systems (initial ~0.7989)
-      const distSys = result.simulatedCapabilities.find((c) => c.skillId === 'skill-distributed-systems');
-      expect(distSys).toBeDefined();
+      // Existing skill: Distributed Systems (λ = 0.20)
+      const baseDistSys = candidateC.twin.demonstratedCapabilities.find(
+        (c) => c.skillId === 'skill-distributed-systems'
+      )!;
+      const expectedDistSys = projectCapabilityConfidenceDecay(baseDistSys, 1.0, {
+        lambdaDecay: SKILL_DECAY_LAMBDAS['skill-distributed-systems'],
+      });
+      const distSys = result.simulatedCapabilities.find((c) => c.skillId === 'skill-distributed-systems')!;
+      expect(distSys.confidenceScore).toBeCloseTo(expectedDistSys.confidenceAfter, 6);
+      expect(distSys.confidenceScore).toBeGreaterThan(
+        baseDistSys.confidenceScore * Math.exp(-0.20 * 1.0) + 0.01
+      );
 
-      // Theoretical decay after 1.0 yr at λ=0.20 is exp(-0.20) ≈ 0.8187
-      const expectedDecay = 0.7989174067155019 * Math.exp(-0.20 * 1.0);
-      expect(distSys!.confidenceScore).toBeCloseTo(expectedDecay, 3);
+      // Injected skill uses taxonomy metadata and λ = 0.30
+      const k8s = result.simulatedCapabilities.find((c) => c.skillId === 'skill-kubernetes')!;
+      expect(k8s.category).toBe('DevOps & Infrastructure');
+      expect(k8s.decayLambda).toBe(0.30);
     });
   });
 

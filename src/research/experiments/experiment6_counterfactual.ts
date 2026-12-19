@@ -15,6 +15,7 @@ import {
   EXPERIMENT_REFERENCE_TIMESTAMP,
 } from '../fixtures/candidates';
 import { OPPORTUNITY_CLOUD_PLATFORM, OPPORTUNITY_SENIOR_BACKEND } from '../fixtures/opportunities';
+import { getSkillDecayLambdaMap, getSkillMetadataMap } from '../fixtures/skills';
 import { toTargetOpportunity } from '@/types/research';
 import type { CounterfactualHypothesis } from '@/types/simulation';
 import type { BaseExperimentResult, Exp6CounterfactualOutput } from './types';
@@ -22,13 +23,12 @@ import type { BaseExperimentResult, Exp6CounterfactualOutput } from './types';
 export function runExperiment6(): BaseExperimentResult<any, Exp6CounterfactualOutput> {
   const oppCloud = toTargetOpportunity(OPPORTUNITY_CLOUD_PLATFORM);
   const oppBackend = toTargetOpportunity(OPPORTUNITY_SENIOR_BACKEND);
+  const skillLambdas = getSkillDecayLambdaMap();
+  const skillMeta = getSkillMetadataMap();
 
   const twinC = buildCareerTwinFromCandidate(CANDIDATE_C_STRONG_EVIDENCE, {
     referenceTimestamp: EXPERIMENT_REFERENCE_TIMESTAMP,
-  });
-
-  const baselineCloud = calculateCareerReadiness(twinC, oppCloud, {
-    evaluatedAt: EXPERIMENT_REFERENCE_TIMESTAMP,
+    skillDecayLambdas: skillLambdas,
   });
 
   const hypothesis: CounterfactualHypothesis = {
@@ -44,7 +44,8 @@ export function runExperiment6(): BaseExperimentResult<any, Exp6CounterfactualOu
     hypothesis,
     [oppCloud, oppBackend],
     {
-      lambdaDecay: 0.2,
+      skillDecayLambdas: skillLambdas,
+      skillMetadata: skillMeta,
       simulatedAt: EXPERIMENT_REFERENCE_TIMESTAMP,
       overrideProjectedConfidence: 0.80,
     }
@@ -53,6 +54,14 @@ export function runExperiment6(): BaseExperimentResult<any, Exp6CounterfactualOu
   const cloudEval = simulation.targetOpportunitiesEvaluated.find(
     (e) => e.opportunityId === oppCloud.id
   )!;
+
+  const decaySummary = twinC.demonstratedCapabilities
+    .map((cap) => {
+      const lam = cap.decayLambda ?? skillLambdas[cap.skillId];
+      const mult = Math.exp(-lam * (hypothesis.timeHorizonMonths / 12));
+      return `${cap.skillName}: λ=${lam.toFixed(2)}, D=${mult.toFixed(4)}`;
+    })
+    .join('; ');
 
   const outputs: Exp6CounterfactualOutput = {
     candidateId: twinC.id,
@@ -74,17 +83,18 @@ export function runExperiment6(): BaseExperimentResult<any, Exp6CounterfactualOu
     experimentNumber: 6,
     title: 'Counterfactual Career Simulation: Acquisition of Kubernetes over 6 Months',
     hypothesis:
-      'T\' = Simulate(T, ΔC, Δt) simulates acquiring Kubernetes (confidence 0.80) while factoring in 6-month natural decay (exp(-0.2 · 0.5) ≈ 0.905) across existing capabilities.',
+      'T\' = Simulate(T, ΔC, Δt) simulates acquiring Kubernetes (confidence 0.80) while applying pre-calibration temporal decay Ψ(x · exp(-λ_k · Δt)) across existing capabilities using skill-specific λ values.',
     scenarioDescription:
-      'Candidate C runs What-If inquiry: "What if I achieve advanced Kubernetes proficiency over 6 months with verified repo evidence?" Evaluated against Cloud Platform Engineer.',
+      'Candidate C runs What-If inquiry: "What if I achieve advanced Kubernetes proficiency over 6 months with verified repo evidence?" Evaluated against Cloud Platform Engineer (and Senior Backend).',
     inputs: {
       candidateId: twinC.id,
       hypothesis,
       targetOpportunities: [oppCloud.id, oppBackend.id],
       timeHorizonMonths: 6,
+      skillDecayLambdas: skillLambdas,
     },
     outputs,
-    mathematicalValidationSummary: `Baseline readiness M=${cloudEval.baselineScore.toFixed(3)}. Projected readiness after 6 months with Kubernetes intervention is M'=${cloudEval.projectedScore.toFixed(3)} (readiness gain ΔM = +${cloudEval.difference.toFixed(3)}), while non-reinforced competencies underwent temporal decay factor D(0.5yr) = 0.9048.`,
+    mathematicalValidationSummary: `Baseline readiness M=${cloudEval.baselineScore.toFixed(3)}. Projected readiness after 6 months with Kubernetes intervention (confidence 0.80) is M'=${cloudEval.projectedScore.toFixed(3)} (readiness gain ΔM = +${cloudEval.difference.toFixed(3)}). Pre-calibration decay applied per skill (${decaySummary}).`,
     executedAt: new Date().toISOString(),
   };
 }

@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generatedAt": "2026-10-27T16:26:14.566Z",
+    "generatedAt": "2026-12-19T09:28:54.001Z",
     "description": "Clean datasets derived directly from mathematical model execution for figure plotting."
   },
   "figures": {
@@ -16,70 +16,40 @@
         {
           "candidate": "Candidate B",
           "verifiability": 0.55,
-          "ccs": 0.2453916846739958
+          "ccs": 0.2458639286285892
         },
         {
           "candidate": "Candidate C",
-          "verifiability": 0.905,
-          "ccs": 0.6431737296574842
+          "verifiability": 0.9049999999999999,
+          "ccs": 0.6439174789993475
         }
       ]
     },
     "fig2_evidenceAgeVsCCS": {
       "x_label": "Elapsed Evidence Age Δt (Years)",
       "y_label": "Mean Capability Confidence Score",
+      "lambdas": {
+        "skill-python": 0.15,
+        "skill-distributed-systems": 0.2,
+        "skill-sql": 0.1,
+        "skill-docker": 0.25
+      },
       "series": [
         {
-          "ageYears": 0.083,
-          "meanCCS": 0.6431737296574842,
-          "decayMultiplier": 1
+          "candidate": "Candidate C (Recent)",
+          "ageYears": 0.08487337440109514,
+          "meanCCS": 0.6439174789993475,
+          "decayMultiplier": 0.9852680083776135
         },
         {
-          "ageYears": 5,
-          "meanCCS": 0.33449843018807235,
-          "decayMultiplier": 0.36787944117144233
+          "candidate": "Candidate D (Stale 5yr)",
+          "ageYears": 4.999315537303217,
+          "meanCCS": 0.37594283097976416,
+          "decayMultiplier": 0.4333677149509434
         }
       ]
     },
-    "fig3_evidenceQualityVsReadiness": {
-      "x_label": "Candidate Condition",
-      "y_label": "Career Readiness M(T, O)",
-      "series": [
-        {
-          "condition": "Declared Only (A)",
-          "readiness": 0
-        },
-        {
-          "condition": "Moderate Evidence (B)",
-          "readiness": 0
-        },
-        {
-          "condition": "Strong Evidence (C)",
-          "readiness": 0.5171180541128662
-        },
-        {
-          "condition": "Stale 5yr (D)",
-          "readiness": 0.059710174042572506
-        }
-      ]
-    },
-    "fig4_skillImpactRanking": {
-      "x_label": "Skill Intervention",
-      "y_label": "Marginal Readiness Gain (SIS)",
-      "series": [
-        {
-          "skillName": "Kubernetes Orchestration",
-          "sis": 0.3173076923076923,
-          "projectedReadiness": 0.5701661279482478
-        },
-        {
-          "skillName": "Docker & Containerization",
-          "sis": 0.12983387205175217,
-          "projectedReadiness": 0.3826923076923077
-        }
-      ]
-    },
-    "fig5_baselineVsProposedReadiness": {
+    "fig3_baselineVsProposedReadiness": {
       "x_label": "Candidate Profile",
       "y_label": "Readiness / Match Score",
       "series": [
@@ -96,12 +66,48 @@
         {
           "candidate": "Candidate C (Strong)",
           "baselineKeywordMatch": 1,
-          "proposedEvidenceReadiness": 0.5171180541128662
+          "proposedEvidenceReadiness": 0.5173202052345396
         },
         {
           "candidate": "Candidate D (Stale 5yr)",
           "baselineKeywordMatch": 1,
-          "proposedEvidenceReadiness": 0.059710174042572506
+          "proposedEvidenceReadiness": 0.08703500813297282
+        }
+      ]
+    },
+    "fig4_skillImpactRanking": {
+      "x_label": "Skill Intervention",
+      "y_label": "Marginal Readiness Gain (SIS)",
+      "series": [
+        {
+          "skillName": "Kubernetes Orchestration",
+          "sis": 0.3173076923076923,
+          "projectedReadiness": 0.5699303410179759
+        },
+        {
+          "skillName": "Docker & Containerization",
+          "sis": 0.1300696589820241,
+          "projectedReadiness": 0.3826923076923077
+        }
+      ]
+    },
+    "fig5_counterfactualComparison": {
+      "x_label": "Target Opportunity",
+      "y_label": "Career Readiness M(T, O)",
+      "series": [
+        {
+          "opportunityId": "opp-cloud-platform",
+          "opportunityTitle": "Cloud Platform & Infrastructure Engineer",
+          "baselineReadiness": 0.2526226487102836,
+          "projectedReadiness": 0.5631564558228114,
+          "difference": 0.31053380711252776
+        },
+        {
+          "opportunityId": "opp-senior-backend",
+          "opportunityTitle": "Senior Distributed Systems Engineer",
+          "baselineReadiness": 0.5173202052345396,
+          "projectedReadiness": 0.508639905802531,
+          "difference": -0.008680299432008542
         }
       ]
     },
@@ -113,27 +119,35 @@
           "stage": "Snapshot 1 (Year 0)",
           "timestamp": "2025-06-01T00:00:00.000Z",
           "readiness": 0,
-          "meanCCS": 0.24899823009984695
+          "meanCCS": 0.2458639286285892
         },
         {
           "stage": "Snapshot 2 (Year 1)",
           "timestamp": "2026-06-01T00:00:00.000Z",
-          "readiness": 0.5171180541128662,
-          "meanCCS": 0.6431737296574842
+          "readiness": 0.5173202052345396,
+          "meanCCS": 0.6439174789993475
         }
       ]
     },
-    "fig7_counterfactualComparison": {
-      "x_label": "Intervention State",
-      "y_label": "Career Readiness",
+    "fig7_evidenceQualityVsReadiness": {
+      "x_label": "Candidate Condition",
+      "y_label": "Career Readiness M(T, O)",
       "series": [
         {
-          "state": "Baseline (Pre-Intervention)",
-          "readiness": 0.25285843564055555
+          "condition": "Declared Only (A)",
+          "readiness": 0
         },
         {
-          "state": "Simulated 6mo Acquisition (T')",
-          "readiness": 0.5627569181850115
+          "condition": "Moderate Evidence (B)",
+          "readiness": 0
+        },
+        {
+          "condition": "Strong Evidence (C)",
+          "readiness": 0.5173202052345396
+        },
+        {
+          "condition": "Stale 5yr (D)",
+          "readiness": 0.08703500813297282
         }
       ]
     }

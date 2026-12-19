@@ -30,10 +30,11 @@ export interface EvidenceSource {
 export interface EvidenceLink {
   evidenceId: string;
   skillId: string;
-  weight: number; // [0, 1] - relevance and contribution weight
+  weight: number;          // > 0 - contribution weight w_j
+  relevanceScore: number;  // [0, 1] - semantic alignment / relevance R(e_j)
   relevanceExplanation?: string;
   extractedDepth?: SkillProficiencyLevel;
-  confidenceScore: number; // [0, 1]
+  confidenceScore?: number; // [0, 1] - optional extraction confidence metadata
 }
 
 export interface DeclaredSkill {
@@ -53,8 +54,15 @@ export interface DemonstratedCapability {
   assessedLevel: SkillProficiencyLevel;
   confidenceScore: number; // [0, 1] - Capability Confidence Score (CCS)
   evidenceCount: number;
+  evidenceIds?: string[];
   lastEvidenceTimestamp?: string;
   isDrifting?: boolean;
+  /** Aggregated pre-calibration raw support x = ∑ w_j · V_j · R_j · D(Δt_j) */
+  rawSupportSum?: number;
+  /** Calibration scale parameter κ used in Ψ(x) = 1 - exp(-x / κ) */
+  calibrationScale?: number;
+  /** Skill-specific temporal decay velocity λ (per year) used to compute this capability */
+  decayLambda?: number;
 }
 
 export interface CareerTwinProfile {

@@ -10,9 +10,10 @@
 import { buildCareerTwinFromCandidate } from '../builder';
 import { compareLongitudinalSnapshots } from '@/lib/twin/longitudinal';
 import {
-  CANDIDATE_B_MODERATE_EVIDENCE,
+  CANDIDATE_B_SNAPSHOT_2025,
   CANDIDATE_C_STRONG_EVIDENCE,
   EXPERIMENT_REFERENCE_TIMESTAMP,
+  LONGITUDINAL_SNAPSHOT_1_TIMESTAMP,
 } from '../fixtures/candidates';
 import { OPPORTUNITY_SENIOR_BACKEND } from '../fixtures/opportunities';
 import { toTargetOpportunity } from '@/types/research';
@@ -22,10 +23,10 @@ import type { BaseExperimentResult, Exp7LongitudinalUpdateOutput } from './types
 export function runExperiment7(): BaseExperimentResult<any, Exp7LongitudinalUpdateOutput> {
   const targetOpp = toTargetOpportunity(OPPORTUNITY_SENIOR_BACKEND);
 
-  const EARLIER_TIMESTAMP = '2025-06-01T00:00:00.000Z'; // 1 year prior
+  const EARLIER_TIMESTAMP = LONGITUDINAL_SNAPSHOT_1_TIMESTAMP; // 2025-06-01 (1 year prior)
 
-  // 1. Construct earlier Snapshot (Candidate B representing earlier career stage)
-  const earlierTwin = buildCareerTwinFromCandidate(CANDIDATE_B_MODERATE_EVIDENCE, {
+  // 1. Construct earlier Snapshot (Candidate B 2025 fixture: evidence dated 2025-05-01 <= snapshot date)
+  const earlierTwin = buildCareerTwinFromCandidate(CANDIDATE_B_SNAPSHOT_2025, {
     referenceTimestamp: EARLIER_TIMESTAMP,
   });
 

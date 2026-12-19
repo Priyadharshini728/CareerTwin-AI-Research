@@ -14,16 +14,22 @@ import experimentResults from '../../research/results/experiment_results.json';
 import {
   CANDIDATE_A_DECLARED_ONLY,
   CANDIDATE_B_MODERATE_EVIDENCE,
+  CANDIDATE_B_SNAPSHOT_2025,
   CANDIDATE_C_STRONG_EVIDENCE,
   CANDIDATE_D_STALE_EVIDENCE,
   EXPERIMENT_REFERENCE_TIMESTAMP,
+  LONGITUDINAL_SNAPSHOT_1_TIMESTAMP,
 } from '@/research/fixtures/candidates';
 import {
   OPPORTUNITY_SENIOR_BACKEND,
   OPPORTUNITY_CLOUD_PLATFORM,
   OPPORTUNITY_DATA_SYSTEMS,
 } from '@/research/fixtures/opportunities';
-import { RESEARCH_SKILLS } from '@/research/fixtures/skills';
+import {
+  RESEARCH_SKILLS,
+  getSkillDecayLambdaMap,
+  getSkillMetadataMap,
+} from '@/research/fixtures/skills';
 import { buildCareerTwinFromCandidate } from '@/research/builder';
 import { calculateCareerReadiness } from '@/lib/twin/matching';
 import { analyzeSkillGaps } from '@/lib/twin/gaps';
@@ -40,14 +46,18 @@ export const evaluationTablesData = evaluationTables;
 export const figureDataJson = figureData;
 export const experimentResultsJson = experimentResults;
 
+export { EXPERIMENT_REFERENCE_TIMESTAMP };
 export const TAXONOMY_SKILLS: Skill[] = Object.values(RESEARCH_SKILLS);
+export const SKILL_DECAY_LAMBDAS: Record<string, number> = getSkillDecayLambdaMap();
+export const SKILL_METADATA: Record<string, { name: string; category: string }> = getSkillMetadataMap();
 
-export const EARLIER_SNAPSHOT_TIMESTAMP = '2025-06-01T00:00:00.000Z';
-export const UPDATED_SNAPSHOT_TIMESTAMP = '2026-06-01T00:00:00.000Z';
+export const EARLIER_SNAPSHOT_TIMESTAMP = LONGITUDINAL_SNAPSHOT_1_TIMESTAMP;
+export const UPDATED_SNAPSHOT_TIMESTAMP = EXPERIMENT_REFERENCE_TIMESTAMP;
 
-// Earlier snapshot (Candidate B representing early-stage student capstone)
-const earlierProfile = buildCareerTwinFromCandidate(CANDIDATE_B_MODERATE_EVIDENCE, {
+// Earlier snapshot (Candidate B 2025 counterpart — evidence dated 2025-05-01 <= snapshot date)
+const earlierProfile = buildCareerTwinFromCandidate(CANDIDATE_B_SNAPSHOT_2025, {
   referenceTimestamp: EARLIER_SNAPSHOT_TIMESTAMP,
+  skillDecayLambdas: SKILL_DECAY_LAMBDAS,
 });
 
 export const LONGITUDINAL_SNAPSHOT_1: LongitudinalSnapshot = {
