@@ -85,8 +85,16 @@ fig, (ax_top, ax_bot) = plt.subplots(2, 1, figsize=(6.8, 5.8), dpi=300, sharex=T
 t_range = np.linspace(0, 6, 200)
 palette = ['#1f77b4', '#2ca02c', '#ff7f0e', '#d62728', '#9467bd']
 
+SKILL_DISPLAY_NAMES = {
+    'skill-sql': 'SQL',
+    'skill-python': 'Python',
+    'skill-distributed-systems': 'Distributed Systems',
+    'skill-docker': 'Docker',
+    'skill-kubernetes': 'Kubernetes',
+}
+
 for idx, (skill_id, lmbda) in enumerate(sorted(lambdas_map.items(), key=lambda kv: kv[1])):
-    short_name = skill_id.replace('skill-', '').replace('-', ' ').title()
+    short_name = SKILL_DISPLAY_NAMES.get(skill_id, skill_id.replace('skill-', '').replace('-', ' ').title())
     color = palette[idx % len(palette)]
     ax_top.plot(t_range, np.exp(-lmbda * t_range), color=color, linewidth=1.8,
                 label=rf'{short_name} ($\lambda = {lmbda:.2f}$)')
@@ -136,7 +144,7 @@ c_labels = [
 baseline_scores = [item['baselineKeywordMatch'] for item in fig3_series]
 proposed_scores = [item['proposedEvidenceReadiness'] for item in fig3_series]
 
-fig, ax = plt.subplots(figsize=(7.0, 4.2), dpi=300)
+fig, ax = plt.subplots(figsize=(7.6, 4.7), dpi=300)
 x = np.arange(len(c_labels))
 width = 0.35
 
@@ -144,11 +152,19 @@ b_rects = ax.bar(x - width/2, baseline_scores, width, label='Traditional Keyword
 p_rects = ax.bar(x + width/2, proposed_scores, width, label=r'Proposed CareerTwin AI Model $\mathcal{M}(T, O)$', color='#1b9e77', edgecolor='#11694f')
 
 ax.set_ylabel('Role Match / Readiness Score', fontsize=11)
-ax.set_title('Figure 3: Traditional Keyword Match vs. CareerTwin Evidence Readiness', fontsize=12, fontweight='bold', pad=12)
+ax.set_title('Figure 3: Keyword Match vs. CareerTwin Evidence Readiness', fontsize=11.5, fontweight='bold', pad=28)
 ax.set_xticks(x)
 ax.set_xticklabels(c_labels, fontsize=9.5)
-ax.set_ylim(0, 1.18)
-ax.legend(frameon=True, facecolor='#fbfbfb', edgecolor='#cccccc', fontsize=9, loc='upper right')
+ax.set_ylim(0, 1.15)
+ax.legend(
+    frameon=True,
+    facecolor='#fbfbfb',
+    edgecolor='#cccccc',
+    fontsize=8.8,
+    loc='lower center',
+    bbox_to_anchor=(0.5, 1.01),
+    ncol=2,
+)
 
 for rect in b_rects + p_rects:
     h = rect.get_height()
@@ -168,7 +184,7 @@ fig4_series = figures_data['fig4_skillImpactRanking']['series']
 skill_names = [item['skillName'] for item in fig4_series]
 sis_values = [item['sis'] for item in fig4_series]
 
-fig, ax = plt.subplots(figsize=(6.2, 3.6), dpi=300)
+fig, ax = plt.subplots(figsize=(6.8, 3.8), dpi=300)
 y_pos = np.arange(len(skill_names))
 
 bars = ax.barh(y_pos, sis_values, color=['#1f77b4', '#aec7e8'], edgecolor='#134b73', height=0.5)
@@ -176,7 +192,7 @@ ax.set_yticks(y_pos)
 ax.set_yticklabels(skill_names, fontsize=10)
 ax.invert_yaxis()
 ax.set_xlabel(r'Marginal Readiness Improvement $\mathrm{SIS}(k^* \mid T, O)$', fontsize=11)
-ax.set_title('Figure 4: Skill Impact Score Leverage Ranking', fontsize=12, fontweight='bold', pad=12)
+ax.set_title('Figure 4: Skill Impact Score Leverage Ranking', fontsize=11.5, fontweight='bold', pad=12)
 ax.set_xlim(0, max(sis_values) * 1.32)
 
 for bar in bars:
@@ -261,12 +277,12 @@ fig7_series = figures_data['fig7_evidenceQualityVsReadiness']['series']
 cond_labels = [item['condition'].replace(' (', '\n(') for item in fig7_series]
 cond_readiness = [item['readiness'] for item in fig7_series]
 
-fig, ax = plt.subplots(figsize=(6.4, 3.9), dpi=300)
+fig, ax = plt.subplots(figsize=(7.2, 4.1), dpi=300)
 colors = ['#d95f02', '#e6ab02', '#1b9e77', '#7570b3']
 bars = ax.bar(cond_labels, cond_readiness, color=colors, width=0.55, edgecolor='#333333')
 
 ax.set_ylabel(r'Career Readiness $\mathcal{M}(T, O)$', fontsize=11)
-ax.set_title('Figure 7: Evidence Condition vs. Career Readiness (Senior Backend)', fontsize=11.5, fontweight='bold', pad=12)
+ax.set_title('Figure 7: Evidence Condition vs. Career Readiness (Senior Backend)', fontsize=11, fontweight='bold', pad=12)
 ax.set_ylim(0, max(cond_readiness + [0.6]) * 1.25)
 
 for bar in bars:

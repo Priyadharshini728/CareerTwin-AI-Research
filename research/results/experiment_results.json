@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-19T09:28:53.995Z",
+  "timestamp": "2026-12-28T17:35:30.153Z",
   "suiteName": "CareerTwin AI — IEEE Benchmark Experiment Suite",
   "totalExperiments": 7,
   "passedCount": 7,
@@ -36,7 +36,7 @@
         "readinessDelta": 0.5173202052345396
       },
       "mathematicalValidationSummary": "Candidate A produced 0 demonstrated capabilities (mean CCS: 0.00) yielding readiness M=0.000 (penalized by unverified risk 0.85). Candidate C produced 4 evidenced capabilities (mean CCS: 0.64) yielding readiness M=0.517 (ΔM = +0.517).",
-      "executedAt": "2026-12-19T09:28:53.993Z",
+      "executedAt": "2026-12-28T17:35:30.149Z",
       "verification": {
         "passed": true,
         "passedAssertions": 3,
@@ -65,7 +65,7 @@
       "experimentNumber": 2,
       "title": "Moderate Evidence vs. Strong Evidence Quality",
       "hypothesis": "Rigorous multi-source evidence (high verifiability and high relevance) compounds raw support non-linearly, elevating capability confidence above operational thresholds.",
-      "scenarioDescription": "Candidate B (moderate capstone evidence, mean V=0.55) vs Candidate C (production repos, assessments, mean V=0.91) evaluated against Senior Distributed Systems Engineer.",
+      "scenarioDescription": "Candidate B (moderate capstone evidence, mean V=0.550) vs Candidate C (production repos, assessments, mean V=0.905) evaluated against Senior Distributed Systems Engineer.",
       "inputs": {
         "candidateBId": "candidate-b-moderate-evidence",
         "candidateCId": "candidate-c-strong-evidence",
@@ -100,8 +100,8 @@
         "confidenceGainFromStrongEvidence": 0.3980535503707583,
         "readinessGainFromStrongEvidence": 0.5173202052345396
       },
-      "mathematicalValidationSummary": "Increasing evidence verifiability from 0.55 to 0.90 increased mean capability confidence from 0.246 to 0.644 (+39.8 percentage points), elevating career readiness from M=0.000 to M=0.517.",
-      "executedAt": "2026-12-19T09:28:53.993Z",
+      "mathematicalValidationSummary": "Increasing evidence verifiability from 0.550 to 0.905 increased mean capability confidence from 0.246 to 0.644 (+39.8 percentage points), elevating career readiness from M=0.000 to M=0.517.",
+      "executedAt": "2026-12-28T17:35:30.150Z",
       "verification": {
         "passed": true,
         "passedAssertions": 3,
@@ -181,7 +181,7 @@
         "readinessDepreciation": 0.43028519710156676
       },
       "mathematicalValidationSummary": "At Δt=5.00 years with skill-specific λ (skill-python=0.15, skill-distributed-systems=0.20, skill-sql=0.10, skill-docker=0.25), Candidate C mean D(Δt)=0.9853 vs Candidate D mean D(Δt)=0.4334. Candidate D confidence depreciated by 0.268 points, dropping career readiness from M=0.517 to M=0.087 (readiness loss: -0.430).",
-      "executedAt": "2026-12-19T09:28:53.994Z",
+      "executedAt": "2026-12-28T17:35:30.151Z",
       "verification": {
         "passed": true,
         "passedAssertions": 3,
@@ -299,11 +299,11 @@
               ]
             }
           ],
-          "analyzedAt": "2026-12-19T09:28:53.994Z"
+          "analyzedAt": "2026-12-28T17:35:30.151Z"
         }
       },
       "mathematicalValidationSummary": "Of 4 requirements, 2 fulfilled (Distributed Systems, Python), 1 partially evidenced (Docker & Containerization), 1 unverified (Kubernetes Orchestration), and 0 missing (None), yielding average gap magnitude = 0.245.",
-      "executedAt": "2026-12-19T09:28:53.994Z",
+      "executedAt": "2026-12-28T17:35:30.151Z",
       "verification": {
         "passed": true,
         "passedAssertions": 3,
@@ -384,7 +384,7 @@
         "highestLeverageGain": 0.3173076923076923
       },
       "mathematicalValidationSummary": "Baseline readiness M=0.253. Top ranked intervention is 'Kubernetes Orchestration' with marginal readiness gain SIS = +0.317 (projected readiness M'=0.570, verified delta +0.385, risk reduction -0.327).",
-      "executedAt": "2026-12-19T09:28:53.994Z",
+      "executedAt": "2026-12-28T17:35:30.152Z",
       "verification": {
         "passed": true,
         "passedAssertions": 3,
@@ -555,7 +555,7 @@
         }
       },
       "mathematicalValidationSummary": "Baseline readiness M=0.253. Projected readiness after 6 months with Kubernetes intervention (confidence 0.80) is M'=0.563 (readiness gain ΔM = +0.311). Pre-calibration decay applied per skill (Python: λ=0.15, D=0.9277; Distributed Systems: λ=0.20, D=0.9048; SQL & Relational Databases: λ=0.10, D=0.9512; Docker & Containerization: λ=0.25, D=0.8825).",
-      "executedAt": "2026-12-19T09:28:53.995Z",
+      "executedAt": "2026-12-28T17:35:30.152Z",
       "verification": {
         "passed": true,
         "passedAssertions": 3,
@@ -683,11 +683,11 @@
               "skill-docker"
             ]
           },
-          "comparedAt": "2026-12-19T09:28:53.995Z"
+          "comparedAt": "2026-12-28T17:35:30.153Z"
         }
       },
       "mathematicalValidationSummary": "Over 365 days, candidate improved 4 capabilities, raising mean CCS from 0.246 to 0.644 (ΔCCS = +0.398). Resolved target role gaps: [skill-distributed-systems, skill-python], elevating role readiness from M=0.000 to M'=0.517 (ΔM = +0.517).",
-      "executedAt": "2026-12-19T09:28:53.995Z",
+      "executedAt": "2026-12-28T17:35:30.153Z",
       "verification": {
         "passed": true,
         "passedAssertions": 3,

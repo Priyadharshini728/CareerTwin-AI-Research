@@ -22,6 +22,12 @@ interface TableMeta {
   description: string;
 }
 
+const EXP3_MEAN_DECAY_F =
+  evaluationTablesData.tables.tableF_counterfactualSimulation[0]?.temporalDecayFactorApplied ?? 0.9166;
+const EXP3_MEAN_LAMBDA =
+  evaluationTablesData.tables.tableC_temporalDecay[0]?.decayLambda ?? 0.175;
+const EXP3_EFFECTIVE_HALF_LIFE = Math.LN2 / EXP3_MEAN_LAMBDA;
+
 const TABLES: TableMeta[] = [
   {
     key: 'tableA',
@@ -33,13 +39,13 @@ const TABLES: TableMeta[] = [
     key: 'tableB',
     label: 'Table B: Evidence Quality',
     title: 'Table B: Moderate Evidence Quality vs. Strong Evidence Quality (EXP-02)',
-    description: 'Sensitivity of Capability Confidence Scores and role readiness to variations in evidence verifiability V(e).',
+    description: 'Sensitivity of Capability Confidence Scores and role readiness to evidence verifiability V(e). Mean verifiability and mean relevance are unweighted arithmetic means across evidence artifacts.',
   },
   {
     key: 'tableC',
     label: 'Table C: Temporal Decay',
-    title: 'Table C: Recent Evidence vs. Stale Evidence (EXP-03)',
-    description: 'Exponential temporal depreciation D(Δt) over a 5.0-year horizon with constant decay parameter λ = 0.20/yr.',
+    title: `Table C: Recent Evidence vs. Stale Evidence (EXP-03, Per-Skill λ_k; mean λ = ${EXP3_MEAN_LAMBDA.toFixed(3)}/yr)`,
+    description: `Exponential temporal depreciation D(Δt) over a 5.0-year horizon using per-skill taxonomy λ_k (SQL 0.10, Python 0.15, Distributed Systems 0.20, Docker 0.25; ln(2)/mean λ = ${EXP3_EFFECTIVE_HALF_LIFE.toFixed(2)} yr vs. uniform reference λ = 0.20/yr → 3.47 yr).`,
   },
   {
     key: 'tableD',
@@ -57,7 +63,7 @@ const TABLES: TableMeta[] = [
     key: 'tableF',
     label: 'Table F: Counterfactual Simulation',
     title: 'Table F: Counterfactual Career Simulation over 6-Month Horizon (EXP-06)',
-    description: 'Simulating acquisition of Kubernetes while factoring in concurrent natural decay D(0.5yr) = 0.9048 across existing skills.',
+    description: `Simulating acquisition of Kubernetes while applying concurrent pre-calibration per-skill decay across existing skills (mean background D(0.5yr) = ${EXP3_MEAN_DECAY_F.toFixed(4)}; 4-skill mean λ = ${EXP3_MEAN_LAMBDA.toFixed(3)}/yr).`,
   },
   {
     key: 'tableG',
@@ -234,8 +240,8 @@ export function EvaluationTablesTab() {
                 <tr>
                   <th>Candidate Condition</th>
                   <th>Evidence Age (Years)</th>
-                  <th>Decay Parameter (λ)</th>
-                  <th>Decay Multiplier D(Δt)</th>
+                  <th>Mean Skill λ (/yr)</th>
+                  <th>Mean Decay D(Δt)</th>
                   <th>Mean CCS σ</th>
                   <th>Readiness Score M</th>
                   <th>Confidence Loss (Δσ)</th>
@@ -246,9 +252,9 @@ export function EvaluationTablesTab() {
                 {tables.tableC_temporalDecay.map((row) => (
                   <tr key={row.candidate}>
                     <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{row.candidate}</td>
-                    <td className={styles.monoVal}>{formatScore(row.evidenceAgeYears, 2)}</td>
-                    <td className={styles.monoVal}>{formatScore(row.decayLambda, 2)}</td>
-                    <td className={styles.monoVal}>{formatScore(row.theoreticalDecayMultiplier, 3)}</td>
+                    <td className={styles.monoVal}>{formatScore(row.evidenceAgeYears, 3)}</td>
+                    <td className={styles.monoVal}>{formatScore(row.decayLambda, 3)}</td>
+                    <td className={styles.monoVal}>{formatScore(row.theoreticalDecayMultiplier, 4)}</td>
                     <td className={styles.monoVal} style={{ color: 'var(--accent-cyan)' }}>
                       {formatScore(row.meanCCS, 3)}
                     </td>

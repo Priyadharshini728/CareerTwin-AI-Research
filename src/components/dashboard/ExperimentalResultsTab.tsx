@@ -8,6 +8,7 @@ import {
   SKILL_DECAY_LAMBDAS,
   EXPERIMENT_REFERENCE_TIMESTAMP,
   evaluationTablesData,
+  experimentResultsJson,
 } from '@/lib/researchData';
 import {
   calculateTemporalDecay,
@@ -21,6 +22,33 @@ export function ExperimentalResultsTab() {
   const tableB = evaluationTablesData.tables.tableB_evidenceQuality;
   const tableC = evaluationTablesData.tables.tableC_temporalDecay;
   const tableE = evaluationTablesData.tables.tableE_skillImpactRanking;
+
+  const exp2 = experimentResultsJson.experiments.experiment2.outputs;
+  const exp3 = experimentResultsJson.experiments.experiment3;
+  const exp3Out = exp3.outputs;
+  const exp3RecentAge =
+    (exp3.inputs as { recentElapsedYears?: number }).recentElapsedYears ?? 0.0849;
+  const exp3LambdaValues = Object.values(exp3Out.lambdaValuesApplied);
+  const exp3MeanLambda =
+    exp3LambdaValues.length > 0
+      ? exp3LambdaValues.reduce((sum, v) => sum + v, 0) / exp3LambdaValues.length
+      : 0.175;
+  const exp3EffectiveHalfLife = Math.LN2 / exp3MeanLambda;
+  const exp3CcsDropPct =
+    exp3Out.candidateCRecent.averageConfidence > 0
+      ? ((exp3Out.averageConfidenceDepreciation / exp3Out.candidateCRecent.averageConfidence) * 100)
+      : 0;
+  const exp3ReadinessDropPct =
+    exp3Out.candidateCRecent.readinessScore > 0
+      ? ((exp3Out.readinessDepreciation / exp3Out.candidateCRecent.readinessScore) * 100)
+      : 0;
+  const exp5 = experimentResultsJson.experiments.experiment5.outputs;
+  const exp5Top = exp5.rankedInterventions[0];
+  const exp5Second = exp5.rankedInterventions[1];
+  const exp5Leverage =
+    exp5Top && exp5Second && exp5Second.marginalReadinessGain > 0
+      ? exp5Top.marginalReadinessGain / exp5Second.marginalReadinessGain
+      : 0;
 
   // Interactive Temporal Decay State
   const [decayYears, setDecayYears] = useState<number>(2.5);
@@ -108,13 +136,16 @@ export function ExperimentalResultsTab() {
         </div>
         <div className={styles.figureFooter}>
           <div className={styles.figureCaption}>
-            <strong>Figure 1 Description:</strong> Plots Candidate A (zero evidence, V=0.00, CCS=0.00), Candidate B (student capstone,
-            mean V=0.55, CCS=0.245), and Candidate C (hardened production, mean V=0.905, CCS=0.643).
+            <strong>Figure 1 Description:</strong> Plots Candidate A (zero evidence, V=0.000, CCS=0.000), Candidate B (student capstone,
+            unweighted mean V={formatScore(exp2.candidateBModerate.averageVerifiability, 3)}, CCS={formatScore(exp2.candidateBModerate.averageConfidence, 3)}),
+            and Candidate C (hardened production, unweighted mean V={formatScore(exp2.candidateCStrong.averageVerifiability, 3)}, CCS={formatScore(exp2.candidateCStrong.averageConfidence, 3)}).
           </div>
           <div className={styles.figureTakeaway}>
             <strong>Key Scientific Takeaway:</strong> Asymptotic calibration Ψ(x) compounds multi-source evidence verifiability non-linearly.
-            Moderate capstone evidence accumulates insufficient support to cross senior threshold criteria (θ ≥ 0.70), yielding M=0.000,
-            while production-grade artifacts drive CCS to 0.643 (+39.8 percentage points) and achieve role readiness M=0.517.
+            Moderate capstone evidence falls short of Senior Backend role thresholds (θ ≥ 0.60 across requirements; up to 0.75 for Distributed Systems),
+            yielding M={formatScore(exp2.candidateBModerate.readinessScore, 3)}, while production-grade artifacts drive CCS to{' '}
+            {formatScore(exp2.candidateCStrong.averageConfidence, 3)} (+{formatScore(exp2.confidenceGainFromStrongEvidence * 100, 1)} percentage points)
+            and achieve role readiness M={formatScore(exp2.candidateCStrong.readinessScore, 3)}.
           </div>
         </div>
       </div>
@@ -125,7 +156,7 @@ export function ExperimentalResultsTab() {
           <div>
             <h3 className={styles.tableTitle}>Table B: Evidence Quality Sensitivity Benchmark</h3>
             <span className={styles.tableSubtitle}>
-              Quantitative comparison of introductory capstone evidence versus production-grade artifacts.
+              Quantitative comparison of introductory capstone evidence versus production-grade artifacts. Mean verifiability and mean relevance are unweighted arithmetic means across evidence artifacts.
             </span>
           </div>
         </div>
@@ -199,7 +230,9 @@ export function ExperimentalResultsTab() {
             />
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
               <span>0 yr (Fresh)</span>
-              <span>3.5 yr (Half-Life)</span>
+              <span>
+                {formatScore(halfLifeYears, 2)} yr ({useSkillSpecificLambda ? 'ln(2)/mean λ' : 'uniform t½'})
+              </span>
               <span>8 yr (Decayed)</span>
             </div>
           </div>
@@ -232,7 +265,7 @@ export function ExperimentalResultsTab() {
                 />
                 Use skill-specific λ (taxonomy)
               </label>
-              <span>{useSkillSpecificLambda ? 'Python 0.15 • SQL 0.10 • Docker 0.25' : '0.05–0.40 override'}</span>
+              <span>{useSkillSpecificLambda ? 'SQL 0.10 • Python 0.15 • Dist. Sys 0.20 • Docker 0.25' : '0.05–0.40 uniform override'}</span>
             </div>
           </div>
         </div>
@@ -253,13 +286,15 @@ export function ExperimentalResultsTab() {
 
           <div className={styles.simResultCard}>
             <span className={styles.miniMetricLabel}>
-              {useSkillSpecificLambda ? 'Mean Half-Life (t½)' : 'Obsolescence Half-Life (t½)'}
+              {useSkillSpecificLambda ? 'Effective Half-Life (ln(2) / mean λ)' : 'Obsolescence Half-Life (t½)'}
             </span>
             <span className={styles.monoVal} style={{ fontSize: '1.4rem', color: 'var(--accent-cyan)' }}>
               {formatScore(halfLifeYears, 2)} Years
             </span>
             <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-              ln(2) / λ = {formatScore(halfLifeYears, 2)}
+              {useSkillSpecificLambda
+                ? `ln(2) / ${formatScore(meanEffectiveLambda, 3)} (distinct from mean of per-skill t½)`
+                : `ln(2) / ${formatScore(meanEffectiveLambda, 2)} = ${formatScore(halfLifeYears, 2)}`}
             </span>
           </div>
 
@@ -334,10 +369,12 @@ export function ExperimentalResultsTab() {
       <div className={styles.figureCard} style={{ marginTop: '1rem' }}>
         <div className={styles.figureHeader}>
           <div>
-            <span className={styles.figureTag}>Figure 2 • Experiment 3 (Temporal Decay)</span>
+            <span className={styles.figureTag}>Figure 2 • Experiment 3 (Per-Skill Temporal Decay)</span>
             <h3 className={styles.figureTitle}>Exponential Capability Depreciation over 5-Year Horizon</h3>
           </div>
-          <span className={styles.statusPill}>Half-Life t½ = 3.47 Years</span>
+          <span className={styles.statusPill}>
+            Effective t½ (mean λ={formatScore(exp3MeanLambda, 3)}) = {formatScore(exp3EffectiveHalfLife, 2)} yr
+          </span>
         </div>
         <div className={styles.figureImageContainer}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -349,13 +386,20 @@ export function ExperimentalResultsTab() {
         </div>
         <div className={styles.figureFooter}>
           <div className={styles.figureCaption}>
-            <strong>Figure 2 Description:</strong> Compares Candidate C (fresh evidence, age Δt = 0.083 years) against Candidate D (exact
-            identical artifacts, recorded 5.0 years prior) under constant decay velocity λ = 0.20 per year.
+            <strong>Figure 2 Description:</strong> Compares Candidate C (fresh evidence, age Δt ≈ {formatScore(exp3RecentAge, 3)} years / 31 days)
+            against Candidate D (identical artifact quality and weights, recorded {formatScore(exp3Out.elapsedYears, 2)} years prior) under{' '}
+            <strong>per-skill taxonomy decay velocities λ_k</strong> (SQL: 0.10, Python: 0.15, Distributed Systems: 0.20, Docker: 0.25; four-skill mean λ = {formatScore(exp3MeanLambda, 3)}/yr).
+            The effective half-life computed as ln(2) / mean λ is {formatScore(exp3EffectiveHalfLife, 2)} years (not the arithmetic mean of individual skill half-lives).
+            For comparison, a uniform reference λ = 0.20/yr yields half-life 3.47 years.
           </div>
           <div className={styles.figureTakeaway}>
-            <strong>Key Scientific Takeaway:</strong> Over 5 years without recorded updates, the decay multiplier reduces raw capability
-            support to D(5.0) = exp(-0.20 × 5) ≈ 0.368 (a 63.2% loss in raw weight). This drops mean CCS from 0.643 to 0.334 (-48.1%),
-            crashing opportunity readiness from 0.517 to 0.060 (-88.4% loss). Conventional keyword matching misses this depreciation entirely.
+            <strong>Key Scientific Takeaway:</strong> Over {formatScore(exp3Out.elapsedYears, 2)} years without updates under per-skill λ_k,
+            mean decay reduces raw support from D = {formatScore(exp3Out.candidateCRecent.averageDecayMultiplier, 4)} to{' '}
+            {formatScore(exp3Out.candidateDStale.averageDecayMultiplier, 4)} (-{formatScore((1 - exp3Out.candidateDStale.averageDecayMultiplier) * 100, 1)}% raw weight).
+            This lowers mean CCS from {formatScore(exp3Out.candidateCRecent.averageConfidence, 3)} to{' '}
+            {formatScore(exp3Out.candidateDStale.averageConfidence, 3)} (-{formatScore(exp3CcsDropPct, 1)}%), reducing role readiness from{' '}
+            {formatScore(exp3Out.candidateCRecent.readinessScore, 3)} to {formatScore(exp3Out.candidateDStale.readinessScore, 3)} (-{formatScore(exp3ReadinessDropPct, 1)}% loss).
+            Conventional keyword matching misses this depreciation entirely.
           </div>
         </div>
       </div>
@@ -364,9 +408,11 @@ export function ExperimentalResultsTab() {
       <div className={styles.tableCard}>
         <div className={styles.tableHeaderBar}>
           <div>
-            <h3 className={styles.tableTitle}>Table C: Temporal Decay Benchmark (λ = 0.20/yr)</h3>
+            <h3 className={styles.tableTitle}>
+              Table C: Temporal Decay Benchmark (Per-Skill λ_k; mean λ = {formatScore(exp3MeanLambda, 3)}/yr)
+            </h3>
             <span className={styles.tableSubtitle}>
-              Isolating temporal depreciation while holding artifact quality, source types, and candidate profile constant.
+              Isolating temporal depreciation using per-skill taxonomy velocities (SQL 0.10, Python 0.15, Distributed Systems 0.20, Docker 0.25; ln(2)/mean λ = {formatScore(exp3EffectiveHalfLife, 2)} yr vs. uniform reference λ = 0.20/yr → 3.47 yr).
             </span>
           </div>
         </div>
@@ -376,8 +422,8 @@ export function ExperimentalResultsTab() {
               <tr>
                 <th>Candidate Condition</th>
                 <th>Evidence Age (Years)</th>
-                <th>Decay Parameter (λ)</th>
-                <th>Decay Multiplier D(Δt)</th>
+                <th>Mean Skill λ (/yr)</th>
+                <th>Mean Decay D(Δt)</th>
                 <th>Mean CCS σ</th>
                 <th>Readiness Score M</th>
                 <th>Confidence Loss (Δσ)</th>
@@ -388,9 +434,9 @@ export function ExperimentalResultsTab() {
               {tableC.map((row) => (
                 <tr key={row.candidate}>
                   <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{row.candidate}</td>
-                  <td className={styles.monoVal}>{formatScore(row.evidenceAgeYears, 2)}</td>
-                  <td className={styles.monoVal}>{formatScore(row.decayLambda, 2)}</td>
-                  <td className={styles.monoVal}>{formatScore(row.theoreticalDecayMultiplier, 3)}</td>
+                  <td className={styles.monoVal}>{formatScore(row.evidenceAgeYears, 3)}</td>
+                  <td className={styles.monoVal}>{formatScore(row.decayLambda, 3)}</td>
+                  <td className={styles.monoVal}>{formatScore(row.theoreticalDecayMultiplier, 4)}</td>
                   <td className={styles.monoVal} style={{ color: 'var(--accent-cyan)' }}>
                     {formatScore(row.meanCCS, 3)}
                   </td>
@@ -539,12 +585,12 @@ export function ExperimentalResultsTab() {
         </div>
         <div className={styles.figureFooter}>
           <div className={styles.figureCaption}>
-            <strong>Figure 4 Description:</strong> Evaluates Candidate C against the Cloud Platform Engineer role (baseline readiness M = 0.253).
+            <strong>Figure 4 Description:</strong> Evaluates Candidate C against the Cloud Platform Engineer role (baseline readiness M = {formatScore(exp5.baselineReadinessScore, 3)}).
             Ranks candidate intervention options: Acquiring advanced Kubernetes (threshold 0.75, weight 2.5) vs. Reinforcing Docker (threshold 0.70, weight 1.5).
           </div>
           <div className={styles.figureTakeaway}>
-            <strong>Key Scientific Takeaway:</strong> Acquiring Kubernetes achieves SIS = +0.317 (raising readiness to M&apos; = 0.570), providing
-            <strong> 2.44× greater leverage</strong> than reinforcing Docker (SIS = +0.130). This superior leverage arises because Kubernetes satisfies
+            <strong>Key Scientific Takeaway:</strong> Acquiring {exp5Top?.skillName} achieves SIS = {formatSignedScore(exp5Top?.marginalReadinessGain, 3)} (raising readiness to M&apos; = {formatScore(exp5Top?.projectedReadinessScore, 3)}), providing
+            <strong> {formatScore(exp5Leverage, 2)}× greater leverage</strong> than reinforcing {exp5Second?.skillName} (SIS = {formatSignedScore(exp5Second?.marginalReadinessGain, 3)}). This superior leverage arises because Kubernetes satisfies
             a dominant unfulfilled requirement while simultaneously extinguishing an unverified risk penalty.
           </div>
         </div>

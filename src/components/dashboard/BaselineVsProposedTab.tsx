@@ -15,6 +15,10 @@ export function BaselineVsProposedTab() {
   const [compareOppId, setCompareOppId] = useState<string>('opp-senior-backend');
 
   const rows = evaluationTablesData.tables.tableH_baselineVsProposed;
+  const backendA = rows.find((r) => r.candidateId === 'candidate-a-declared-only' && r.opportunityId === 'opp-senior-backend');
+  const backendB = rows.find((r) => r.candidateId === 'candidate-b-moderate-evidence' && r.opportunityId === 'opp-senior-backend');
+  const backendC = rows.find((r) => r.candidateId === 'candidate-c-strong-evidence' && r.opportunityId === 'opp-senior-backend');
+  const backendD = rows.find((r) => r.candidateId === 'candidate-d-stale-evidence' && r.opportunityId === 'opp-senior-backend');
 
   const filteredRows = rows.filter((row) => {
     if (filterCandidate !== 'all' && row.candidateId !== filterCandidate) return false;
@@ -181,9 +185,11 @@ export function BaselineVsProposedTab() {
             The conventional keyword baseline assigns an invariant score of 1.000 (100% match) to all four profiles.
           </div>
           <div className={styles.figureTakeaway}>
-            <strong>Key Scientific Takeaway:</strong> Conventional keyword matching cannot discriminate between ungrounded claims (A: 1.000)
-            and verified senior engineering (C: 1.000). The CareerTwin model assigns 0.000 to A, 0.000 to B (below threshold), 0.517 to C,
-            and detects 5-year staleness in D (0.060), proving strong resistance to resume keyword stuffing.
+            <strong>Key Scientific Takeaway:</strong> Conventional keyword matching cannot discriminate between ungrounded claims (A: {formatScore(backendA?.baselineMatchScore, 3)})
+            and verified senior engineering (C: {formatScore(backendC?.baselineMatchScore, 3)}). The CareerTwin model assigns{' '}
+            {formatScore(backendA?.proposedReadinessScore, 3)} to A, {formatScore(backendB?.proposedReadinessScore, 3)} to B (below threshold),{' '}
+            {formatScore(backendC?.proposedReadinessScore, 3)} to C, and detects 5-year staleness in D ({formatScore(backendD?.proposedReadinessScore, 3)} under per-skill taxonomy λ_k),
+            proving strong resistance to resume keyword stuffing.
           </div>
         </div>
       </div>

@@ -12,6 +12,7 @@ import {
   LONGITUDINAL_SNAPSHOT_1,
   LONGITUDINAL_SNAPSHOT_2,
   evaluationTablesData,
+  experimentResultsJson,
 } from '@/lib/researchData';
 import { simulateCounterfactualReadiness } from '@/lib/twin/simulation';
 import {
@@ -125,6 +126,10 @@ export function CounterfactualLongitudinalTab() {
   // Pre-computed IEEE experiment outputs
   const tableF = evaluationTablesData.tables.tableF_counterfactualSimulation;
   const tableG = evaluationTablesData.tables.tableG_longitudinalEvolution;
+  const exp6 = experimentResultsJson.experiments.experiment6.outputs;
+  const exp7 = experimentResultsJson.experiments.experiment7.outputs;
+  const exp6MeanDecay = tableF[0]?.temporalDecayFactorApplied ?? 0.9166;
+  const exp7CcsDelta = exp7.averageConfidenceAfter - exp7.averageConfidenceBefore;
 
   return (
     <div className={styles.section} role="tabpanel" id="panel-simulations" aria-labelledby="tab-simulations">
@@ -653,9 +658,10 @@ export function CounterfactualLongitudinalTab() {
                 orchestration (target confidence σ = 0.80) over a 6-month horizon with verified code repository evidence?&rdquo;</em>
               </div>
               <div className={styles.figureTakeaway}>
-                <strong>Key Scientific Takeaway:</strong> The counterfactual engine balances affirmative skill acquisition against ongoing background decay.
-                Existing unreinforced skills experience natural decay D(0.5yr) = 0.9048 (-9.5% raw support), yet the high leverage of Kubernetes
-                drives net opportunity readiness from M = 0.253 to M&apos; = 0.563 (net shift ΔM = +0.310).
+                <strong>Key Scientific Takeaway:</strong> The counterfactual engine balances affirmative skill acquisition against ongoing pre-calibration background decay
+                using per-skill taxonomy λ_k (SQL 0.10, Python 0.15, Distributed Systems 0.20, Docker 0.25; mean λ = 0.175/yr, effective ln(2)/mean λ = 3.96 yr).
+                Existing unreinforced skills experience mean decay D(0.5yr) = {formatScore(exp6MeanDecay, 4)} (-{formatScore((1 - exp6MeanDecay) * 100, 1)}% raw support),
+                yet the high leverage of Kubernetes drives Cloud Platform readiness from M = {formatScore(exp6.baselineReadiness, 3)} to M&apos; = {formatScore(exp6.projectedReadiness, 3)} (net shift ΔM = {formatSignedScore(exp6.readinessShift, 3)}).
               </div>
             </div>
           </div>
@@ -666,7 +672,7 @@ export function CounterfactualLongitudinalTab() {
               <div>
                 <h3 className={styles.tableTitle}>Table F: Counterfactual Simulation Benchmark (6-Month Horizon)</h3>
                 <span className={styles.tableSubtitle}>
-                  Quantitative readiness delta accounting for concurrent temporal decay factor D(0.5yr) = 0.9048.
+                  Quantitative readiness delta accounting for concurrent pre-calibration per-skill decay (mean background D(0.5yr) = {formatScore(exp6MeanDecay, 4)}; 4-skill mean λ = 0.175/yr).
                 </span>
               </div>
             </div>
@@ -723,13 +729,14 @@ export function CounterfactualLongitudinalTab() {
             </div>
             <div className={styles.figureFooter}>
               <div className={styles.figureCaption}>
-                <strong>Figure 6 Description:</strong> Tracks career progression between Snapshot 1 (June 2025: Student Capstone, Candidate B profile)
+                <strong>Figure 6 Description:</strong> Tracks career progression between Snapshot 1 (June 2025: Student Capstone, Candidate B 2025 profile)
                 and Snapshot 2 (June 2026: Production contributor, Candidate C profile) evaluated against Senior Distributed Systems Engineer.
               </div>
               <div className={styles.figureTakeaway}>
-                <strong>Key Scientific Takeaway:</strong> Over 365 days, mean capability confidence increased from 0.249 to 0.643 (ΔCCS = +0.394).
-                The candidate successfully resolved two critical competency gaps (Distributed Systems and Python), elevating role readiness
-                from M = 0.000 to M&apos; = 0.517.
+                <strong>Key Scientific Takeaway:</strong> Over {exp7.timeSpanDays} days, mean capability confidence increased from{' '}
+                {formatScore(exp7.averageConfidenceBefore, 3)} to {formatScore(exp7.averageConfidenceAfter, 3)} (ΔCCS = {formatSignedScore(exp7CcsDelta, 3)}).
+                The candidate successfully resolved {exp7.resolvedGaps.length} critical competency gaps (Distributed Systems and Python), elevating role readiness
+                from M = {formatScore(exp7.readinessBefore, 3)} to M&apos; = {formatScore(exp7.readinessAfter, 3)}.
               </div>
             </div>
           </div>

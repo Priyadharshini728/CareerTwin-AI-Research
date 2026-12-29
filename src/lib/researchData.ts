@@ -176,13 +176,13 @@ export const CANDIDATE_WRAPPERS: CandidateResearchWrapper[] = [
     CANDIDATE_C_STRONG_EVIDENCE,
     'Candidate C (Strong Evidence)',
     'Production Repositories & Hardened PRs',
-    'Rigorous multi-source production evidence (V ≈ 0.90, recent) clearing senior threshold criteria.'
+    `Rigorous multi-source production evidence (unweighted mean V = ${experimentResults.experiments.experiment2.outputs.candidateCStrong.averageVerifiability.toFixed(3)}, recent) clearing senior threshold criteria.`
   ),
   buildCandidateWrapper(
     CANDIDATE_D_STALE_EVIDENCE,
     'Candidate D (Stale Evidence 5yr)',
     'Identical to C, Elapsed Δt = 5.0 Years',
-    'Demonstrates exponential decay D(Δt)=0.368, separating active capabilities from dormant legacy knowledge.'
+    `Demonstrates per-skill exponential decay (mean D(Δt)=${experimentResults.experiments.experiment3.outputs.candidateDStale.averageDecayMultiplier.toFixed(4)}), separating active capabilities from dormant legacy knowledge.`
   ),
 ];
 
