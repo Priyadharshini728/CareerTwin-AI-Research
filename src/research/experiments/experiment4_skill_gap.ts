@@ -39,12 +39,24 @@ export function runExperiment4(): BaseExperimentResult<any, Exp4SkillGapOutput> 
     detailedAnalysis: analysis,
   };
 
+  const byStatus = (status: string) =>
+    analysis.requirementDetails
+      .filter((r) => r.status === status)
+      .map((r) => r.skillName);
+
+  const fulfilledNames = byStatus('fulfilled');
+  const partialNames = byStatus('partially_evidenced');
+  const unverifiedNames = byStatus('unverified');
+  const missingNames = byStatus('missing');
+
+  const formatList = (names: string[]) => (names.length > 0 ? names.join(', ') : 'None');
+
   return {
     experimentId: 'EXP-04-SKILL-GAP-ANALYSIS',
     experimentNumber: 4,
     title: 'Explainable Skill-Gap Analysis for Cloud Platform Role',
     hypothesis:
-      'G(T, O) maps candidate capability scores σ_T(k) against required thresholds θ_O(k), detecting that Candidate C fulfills systems & container requirements but possesses an unverified gap in Kubernetes orchestration.',
+      'G(T, O) rigorously maps candidate capability scores σ_T(k) against required thresholds θ_O(k), partitioning requirements into fulfilled, partially evidenced, unverified, and missing competencies.',
     scenarioDescription:
       'Candidate C evaluated against Cloud Platform Engineer (requires Kubernetes ≥ 0.75, Docker ≥ 0.70, Distributed Systems ≥ 0.70, Python ≥ 0.60).',
     inputs: {
@@ -53,7 +65,7 @@ export function runExperiment4(): BaseExperimentResult<any, Exp4SkillGapOutput> 
       requirementsCount: targetOpp.requirements.length,
     },
     outputs,
-    mathematicalValidationSummary: `Of ${analysis.totalRequirementsCount} requirements, ${analysis.fulfilledCount} are fulfilled (Docker, Distributed Systems, Python), ${analysis.unverifiedCount} is unverified (Kubernetes declared without evidence: gap = 0.75), yielding average gap magnitude = ${analysis.overallGapMagnitude.toFixed(3)}.`,
+    mathematicalValidationSummary: `Of ${analysis.totalRequirementsCount} requirements, ${analysis.fulfilledCount} fulfilled (${formatList(fulfilledNames)}), ${analysis.partiallyEvidencedCount} partially evidenced (${formatList(partialNames)}), ${analysis.unverifiedCount} unverified (${formatList(unverifiedNames)}), and ${analysis.missingCount} missing (${formatList(missingNames)}), yielding average gap magnitude = ${analysis.overallGapMagnitude.toFixed(3)}.`,
     executedAt: new Date().toISOString(),
   };
 }

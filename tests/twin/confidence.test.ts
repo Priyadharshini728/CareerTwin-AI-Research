@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   calculateTemporalDecay,
   defaultCalibrationFunction,
+  invertDefaultCalibrationFunction,
+  projectCapabilityConfidenceDecay,
   calculateCapabilityConfidence,
   buildDemonstratedCapability,
   calculateElapsedYears,
@@ -96,8 +98,8 @@ describe('Capability Confidence Score (CCS) & Evidence Aggregation', () => {
         link: {
           evidenceId: 'ev-repo-1',
           skillId: 'skill-distributed-systems',
-          weight: 0.90, // R = 0.90
-          confidenceScore: 1.0, // w = 1.0
+          weight: 1.0, // w = 1.0
+          relevanceScore: 0.90, // R = 0.90
         },
       };
 
@@ -139,8 +141,8 @@ describe('Capability Confidence Score (CCS) & Evidence Aggregation', () => {
         link: {
           evidenceId: 'ev-pr-old',
           skillId: 'skill-python',
-          weight: 0.85,
-          confidenceScore: 1.0,
+          weight: 1.0,
+          relevanceScore: 0.85,
         },
       };
 
@@ -155,8 +157,8 @@ describe('Capability Confidence Score (CCS) & Evidence Aggregation', () => {
         link: {
           evidenceId: 'ev-pr-recent',
           skillId: 'skill-python',
-          weight: 0.85,
-          confidenceScore: 1.0,
+          weight: 1.0,
+          relevanceScore: 0.85,
         },
       };
 
@@ -201,8 +203,8 @@ describe('Capability Confidence Score (CCS) & Evidence Aggregation', () => {
         link: {
           evidenceId: 'ev-1',
           skillId: 'skill-ts',
-          weight: 0.90,
-          confidenceScore: 1.0,
+          weight: 1.0,
+          relevanceScore: 0.90,
         },
       };
 
@@ -217,8 +219,8 @@ describe('Capability Confidence Score (CCS) & Evidence Aggregation', () => {
         link: {
           evidenceId: 'ev-2',
           skillId: 'skill-ts',
-          weight: 0.60,
-          confidenceScore: 0.8,
+          weight: 0.8,
+          relevanceScore: 0.60,
         },
       };
 
@@ -245,6 +247,163 @@ describe('Capability Confidence Score (CCS) & Evidence Aggregation', () => {
 
       expect(result.aggregatedConfidence).toBeGreaterThan(single1.aggregatedConfidence);
       expect(result.aggregatedConfidence).toBeGreaterThan(single2.aggregatedConfidence);
+    });
+  });
+
+  describe('Phase 1: Pre-Calibration Decay Projection & Per-Skill λ', () => {
+    it('inverts Ψ(x) = 1 - exp(-x / κ) accurately', () => {
+      expect(invertDefaultCalibrationFunction(0, 1.0)).toBe(0);
+      for (const x of [0.1, 0.5, 1.0, 2.5, 4.0]) {
+        const sigma = defaultCalibrationFunction(x, 1.0);
+        expect(invertDefaultCalibrationFunction(sigma, 1.0)).toBeCloseTo(x, 10);
+      }
+      const sigmaScaled = defaultCalibrationFunction(1.8, 1.5);
+      expect(invertDefaultCalibrationFunction(sigmaScaled, 1.5)).toBeCloseTo(1.8, 10);
+    });
+
+    it('preserves CCS identically when elapsedYears = 0 (no temporal decay)', () => {
+      const item: JoinedEvidenceItem = {
+        source: {
+          id: 'ev-fresh',
+          type: 'code_repository',
+          title: 'Fresh Repo',
+          verifiabilityScore: 0.9,
+          recordedAt: fixedNow,
+        },
+        link: {
+          evidenceId: 'ev-fresh',
+          skillId: 'skill-python',
+          weight: 1.0,
+          relevanceScore: 0.9,
+        },
+      };
+
+      const cap = buildDemonstratedCapability('skill-python', 'Python', 'Programming Languages', [item], {
+        referenceTimestamp: fixedNow,
+        lambdaDecay: 0.15,
+      });
+
+      const projected = projectCapabilityConfidenceDecay(cap, 0);
+      expect(projected.decayMultiplier).toBe(1.0);
+      expect(projected.rawSupportAfter).toBeCloseTo(projected.rawSupportBefore, 12);
+      expect(projected.confidenceAfter).toBeCloseTo(cap.confidenceScore, 12);
+    });
+
+    it('matches re-evaluating underlying evidence at t_ref + Δt (regression against post-calibration decay)', () => {
+      const lambda = 0.2;
+      const items: JoinedEvidenceItem[] = [
+        {
+          source: {
+            id: 'ev-multi-1',
+            type: 'code_repository',
+            title: 'Raft Engine',
+            verifiabilityScore: 0.95,
+            recordedAt: '2025-12-01T00:00:00.000Z',
+          },
+          link: {
+            evidenceId: 'ev-multi-1',
+            skillId: 'skill-distributed-systems',
+            weight: 1.0,
+            relevanceScore: 0.95,
+          },
+        },
+        {
+          source: {
+            id: 'ev-multi-2',
+            type: 'pull_request',
+            title: 'Log Replication',
+            verifiabilityScore: 0.9,
+            recordedAt: '2025-07-01T00:00:00.000Z',
+          },
+          link: {
+            evidenceId: 'ev-multi-2',
+            skillId: 'skill-distributed-systems',
+            weight: 0.9,
+            relevanceScore: 0.9,
+          },
+        },
+      ];
+
+      const capAtT0 = buildDemonstratedCapability(
+        'skill-distributed-systems',
+        'Distributed Systems',
+        'Architecture & Systems',
+        items,
+        { referenceTimestamp: fixedNow, lambdaDecay: lambda }
+      );
+
+      // Advance exactly 0.5 years in milliseconds
+      const msInHalfYear = 0.5 * 365.25 * 24 * 3600 * 1000;
+      const tPlusHalfYear = new Date(new Date(fixedNow).getTime() + msInHalfYear).toISOString();
+
+      const directReeval = calculateCapabilityConfidence('skill-distributed-systems', items, {
+        referenceTimestamp: tPlusHalfYear,
+        lambdaDecay: lambda,
+      });
+
+      const projected = projectCapabilityConfidenceDecay(capAtT0, 0.5);
+
+      // Must match direct re-evaluation to high precision
+      expect(projected.rawSupportAfter).toBeCloseTo(directReeval.rawSupportSum, 10);
+      expect(projected.confidenceAfter).toBeCloseTo(directReeval.aggregatedConfidence, 10);
+
+      // REGRESSION GUARD: must strictly exceed naive post-calibration decay σ · exp(-λ · Δt)
+      // because Ψ(x) = 1 - exp(-x / κ) is strictly concave for x > 0
+      const naivePostCalibrationDecay = capAtT0.confidenceScore * Math.exp(-lambda * 0.5);
+      expect(projected.confidenceAfter).toBeGreaterThan(naivePostCalibrationDecay + 0.01);
+    });
+
+    it('falls back cleanly via Ψ⁻¹(σ) when rawSupportSum is absent on legacy capabilities', () => {
+      const legacyCap = {
+        id: 'cap-legacy',
+        skillId: 'skill-sql',
+        skillName: 'SQL',
+        category: 'Data Persistence',
+        assessedLevel: 'advanced' as const,
+        confidenceScore: 0.80,
+        evidenceCount: 2,
+        decayLambda: 0.10,
+      };
+
+      const projected = projectCapabilityConfidenceDecay(legacyCap, 2.0);
+      const expectedRaw = -Math.log(1 - 0.80) * Math.exp(-0.10 * 2.0);
+      const expectedCcs = 1 - Math.exp(-expectedRaw);
+      expect(projected.confidenceAfter).toBeCloseTo(expectedCcs, 10);
+    });
+
+    it('applies distinct per-skill λ values causing faster-decaying skills to depreciate more', () => {
+      const baseEvidence: JoinedEvidenceItem = {
+        source: {
+          id: 'ev-same',
+          type: 'code_repository',
+          title: 'Same Artifact',
+          verifiabilityScore: 0.90,
+          recordedAt: fixedNow,
+        },
+        link: {
+          evidenceId: 'ev-same',
+          skillId: 'skill-sql',
+          weight: 1.0,
+          relevanceScore: 0.90,
+        },
+      };
+
+      const sqlCap = buildDemonstratedCapability('skill-sql', 'SQL', 'Data', [baseEvidence], {
+        referenceTimestamp: fixedNow,
+        lambdaDecay: 0.10,
+      });
+      const k8sCap = buildDemonstratedCapability('skill-kubernetes', 'Kubernetes', 'DevOps', [baseEvidence], {
+        referenceTimestamp: fixedNow,
+        lambdaDecay: 0.30,
+      });
+
+      const sqlAfter5yr = projectCapabilityConfidenceDecay(sqlCap, 5.0);
+      const k8sAfter5yr = projectCapabilityConfidenceDecay(k8sCap, 5.0);
+
+      expect(sqlAfter5yr.lambdaUsed).toBe(0.10);
+      expect(k8sAfter5yr.lambdaUsed).toBe(0.30);
+      expect(k8sAfter5yr.decayMultiplier).toBeLessThan(sqlAfter5yr.decayMultiplier);
+      expect(k8sAfter5yr.confidenceAfter).toBeLessThan(sqlAfter5yr.confidenceAfter);
     });
   });
 });

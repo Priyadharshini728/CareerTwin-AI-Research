@@ -44,3 +44,28 @@ export const RESEARCH_SKILLS: Record<string, Skill> = {
     domainSkillVelocityLambda: 0.30,
   },
 };
+
+/**
+ * Builds a map of skillId -> domainSkillVelocityLambda for all taxonomy skills
+ * that define an explicit decay velocity λ (does not invent missing values).
+ */
+export function getSkillDecayLambdaMap(): Record<string, number> {
+  const map: Record<string, number> = {};
+  for (const skill of Object.values(RESEARCH_SKILLS)) {
+    if (skill.domainSkillVelocityLambda !== undefined) {
+      map[skill.id] = skill.domainSkillVelocityLambda;
+    }
+  }
+  return map;
+}
+
+/**
+ * Builds a map of skillId -> { name, category } from RESEARCH_SKILLS taxonomy.
+ */
+export function getSkillMetadataMap(): Record<string, { name: string; category: string }> {
+  const map: Record<string, { name: string; category: string }> = {};
+  for (const skill of Object.values(RESEARCH_SKILLS)) {
+    map[skill.id] = { name: skill.name, category: skill.category };
+  }
+  return map;
+}

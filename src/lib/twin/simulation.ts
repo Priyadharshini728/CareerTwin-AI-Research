@@ -14,13 +14,27 @@ import type { TargetOpportunity } from '@/types/scoring';
 import type { CounterfactualHypothesis, SimulationResult } from '@/types/simulation';
 import { calculateCareerReadiness, type MatchingOptions } from './matching';
 import {
-  calculateTemporalDecay,
   confidenceToProficiencyLevel,
+  DEFAULT_CALIBRATION_SCALE,
   DEFAULT_LAMBDA_DECAY,
+  invertDefaultCalibrationFunction,
+  projectCapabilityConfidenceDecay,
 } from './confidence';
 
+export interface SkillMetadataEntry {
+  name?: string;
+  category?: string;
+}
+
 export interface SimulationOptions {
+  /** Optional uniform decay rate λ override for all skills (disables per-skill λ when set) */
   lambdaDecay?: number;
+  /** Optional map of skillId -> domain-specific decay velocity λ */
+  skillDecayLambdas?: Record<string, number>;
+  /** Optional map of skillId -> taxonomy metadata for injected hypothetical skills */
+  skillMetadata?: Record<string, SkillMetadataEntry>;
+  /** Optional calibration scale κ (default: capability's calibrationScale or 1.0) */
+  calibrationScale?: number;
   matchingOptions?: MatchingOptions;
   simulatedAt?: string;
   overrideProjectedConfidence?: number;
@@ -50,8 +64,9 @@ export function proficiencyLevelToBenchmarkConfidence(level: string): number {
  * Executes a deterministic counterfactual readiness simulation:
  *   T' = Simulate(T, ΔC, Δt)
  *
- * 1. Simulates temporal decay over horizon Δt for existing capabilities.
- * 2. Incorporates proposed capability intervention(s).
+ * 1. Projects existing capabilities over horizon Δt by applying temporal decay
+ *    to pre-calibration raw evidence support before re-applying Ψ(x).
+ * 2. Incorporates proposed capability intervention(s) with accurate skill metadata.
  * 3. Evaluates readiness before and after across target opportunities.
  */
 export function simulateCounterfactualReadiness(
@@ -60,7 +75,6 @@ export function simulateCounterfactualReadiness(
   opportunities: TargetOpportunity[],
   options: SimulationOptions = {}
 ): SimulationResult {
-  const lambda = options.lambdaDecay ?? DEFAULT_LAMBDA_DECAY;
   const simTime = options.simulatedAt ?? new Date().toISOString();
   const timeHorizonYears = Math.max(0, hypothesis.timeHorizonMonths / 12);
 
@@ -70,16 +84,27 @@ export function simulateCounterfactualReadiness(
     score: calculateCareerReadiness(twin, opp, options.matchingOptions).overallMatchScore,
   }));
 
-  // 2. Synthesize T' by applying temporal decay to existing capabilities over Δt
+  // 2. Synthesize T' by applying PRE-CALIBRATION temporal decay over Δt
   const simulatedCapabilities: DemonstratedCapability[] = twin.demonstratedCapabilities.map((cap) => {
-    const decayMultiplier = calculateTemporalDecay(timeHorizonYears, lambda);
-    const decayedConfidence = cap.confidenceScore * decayMultiplier;
+    const resolvedLambda =
+      options.lambdaDecay ??
+      options.skillDecayLambdas?.[cap.skillId] ??
+      cap.decayLambda ??
+      DEFAULT_LAMBDA_DECAY;
+
+    const projected = projectCapabilityConfidenceDecay(cap, timeHorizonYears, {
+      lambdaDecay: resolvedLambda,
+      calibrationScale: options.calibrationScale ?? cap.calibrationScale,
+    });
 
     return {
       ...cap,
-      confidenceScore: decayedConfidence,
-      assessedLevel: confidenceToProficiencyLevel(decayedConfidence),
-      isDrifting: decayMultiplier < 0.8,
+      confidenceScore: projected.confidenceAfter,
+      assessedLevel: projected.assessedLevelAfter,
+      rawSupportSum: projected.rawSupportAfter,
+      calibrationScale: projected.calibrationScale,
+      decayLambda: projected.lambdaUsed,
+      isDrifting: projected.decayMultiplier < 0.8,
     };
   });
 
@@ -89,27 +114,50 @@ export function simulateCounterfactualReadiness(
     proficiencyLevelToBenchmarkConfidence(hypothesis.projectedProficiency);
 
   const existingIdx = simulatedCapabilities.findIndex((c) => c.skillId === hypothesis.skillId);
+  const meta = options.skillMetadata?.[hypothesis.skillId];
+  const declaredMatch = twin.declaredSkills.find((s) => s.id === hypothesis.skillId);
+  const targetScale = options.calibrationScale ?? DEFAULT_CALIBRATION_SCALE;
 
   if (existingIdx >= 0) {
     const existing = simulatedCapabilities[existingIdx];
-    const updatedConfidence = Math.max(existing.confidenceScore, targetConfidence);
+    const resolvedTargetLambda =
+      options.lambdaDecay ??
+      options.skillDecayLambdas?.[hypothesis.skillId] ??
+      existing.decayLambda ??
+      DEFAULT_LAMBDA_DECAY;
 
-    simulatedCapabilities[existingIdx] = {
-      ...existing,
-      confidenceScore: updatedConfidence,
-      assessedLevel: confidenceToProficiencyLevel(updatedConfidence),
-      evidenceCount: existing.evidenceCount + 1,
-      isDrifting: false,
-    };
+    if (targetConfidence >= existing.confidenceScore) {
+      const updatedConfidence = targetConfidence;
+      simulatedCapabilities[existingIdx] = {
+        ...existing,
+        skillName: meta?.name ?? existing.skillName,
+        category: meta?.category ?? existing.category,
+        confidenceScore: updatedConfidence,
+        assessedLevel: confidenceToProficiencyLevel(updatedConfidence),
+        rawSupportSum: invertDefaultCalibrationFunction(updatedConfidence, targetScale),
+        calibrationScale: targetScale,
+        decayLambda: resolvedTargetLambda,
+        evidenceCount: existing.evidenceCount + 1,
+        isDrifting: false,
+      };
+    }
   } else {
+    const resolvedTargetLambda =
+      options.lambdaDecay ??
+      options.skillDecayLambdas?.[hypothesis.skillId] ??
+      DEFAULT_LAMBDA_DECAY;
+
     simulatedCapabilities.push({
       id: `simulated-${hypothesis.skillId}`,
       skillId: hypothesis.skillId,
-      skillName: hypothesis.skillName,
-      category: 'simulated',
+      skillName: meta?.name ?? hypothesis.skillName ?? declaredMatch?.name ?? hypothesis.skillId,
+      category: meta?.category ?? declaredMatch?.category ?? 'unclassified',
       assessedLevel: confidenceToProficiencyLevel(targetConfidence),
       confidenceScore: targetConfidence,
       evidenceCount: 1,
+      rawSupportSum: invertDefaultCalibrationFunction(targetConfidence, targetScale),
+      calibrationScale: targetScale,
+      decayLambda: resolvedTargetLambda,
       isDrifting: false,
     });
   }

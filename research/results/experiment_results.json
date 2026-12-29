@@ -1,8 +1,10 @@
 {
-  "timestamp": "2026-10-27T15:56:20.309Z",
+  "timestamp": "2026-12-28T17:35:30.153Z",
   "suiteName": "CareerTwin AI — IEEE Benchmark Experiment Suite",
   "totalExperiments": 7,
   "passedCount": 7,
+  "failedCount": 0,
+  "allPassed": true,
   "experiments": {
     "experiment1": {
       "experimentId": "EXP-01-DECLARED-VS-EVIDENCED",
@@ -27,21 +29,43 @@
         "candidateC": {
           "id": "candidate-c-strong-evidence",
           "demonstratedCapabilitiesCount": 4,
-          "averageConfidenceScore": 0.6431737296574842,
-          "readinessScore": 0.5171180541128662
+          "averageConfidenceScore": 0.6439174789993475,
+          "readinessScore": 0.5173202052345396
         },
-        "confidenceInflationDelta": 0.6431737296574842,
-        "readinessDelta": 0.5171180541128662
+        "confidenceInflationDelta": 0.6439174789993475,
+        "readinessDelta": 0.5173202052345396
       },
       "mathematicalValidationSummary": "Candidate A produced 0 demonstrated capabilities (mean CCS: 0.00) yielding readiness M=0.000 (penalized by unverified risk 0.85). Candidate C produced 4 evidenced capabilities (mean CCS: 0.64) yielding readiness M=0.517 (ΔM = +0.517).",
-      "executedAt": "2026-10-27T15:56:20.307Z"
+      "executedAt": "2026-12-28T17:35:30.149Z",
+      "verification": {
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "zero_evidence_zero_capabilities",
+            "passed": true,
+            "detail": "Cand A capabilities=0 (expected 0)"
+          },
+          {
+            "name": "zero_evidence_zero_ccs",
+            "passed": true,
+            "detail": "Cand A mean CCS=0.0000 (expected 0)"
+          },
+          {
+            "name": "evidenced_higher_readiness",
+            "passed": true,
+            "detail": "ΔM=0.5173 (expected > 0)"
+          }
+        ]
+      }
     },
     "experiment2": {
       "experimentId": "EXP-02-EVIDENCE-STRENGTH",
       "experimentNumber": 2,
       "title": "Moderate Evidence vs. Strong Evidence Quality",
       "hypothesis": "Rigorous multi-source evidence (high verifiability and high relevance) compounds raw support non-linearly, elevating capability confidence above operational thresholds.",
-      "scenarioDescription": "Candidate B (moderate capstone evidence, mean V=0.55) vs Candidate C (production repos, assessments, mean V=0.91) evaluated against Senior Distributed Systems Engineer.",
+      "scenarioDescription": "Candidate B (moderate capstone evidence, mean V=0.550) vs Candidate C (production repos, assessments, mean V=0.905) evaluated against Senior Distributed Systems Engineer.",
       "inputs": {
         "candidateBId": "candidate-b-moderate-evidence",
         "candidateCId": "candidate-c-strong-evidence",
@@ -52,86 +76,140 @@
         "candidateBModerate": {
           "id": "candidate-b-moderate-evidence",
           "averageVerifiability": 0.55,
-          "averageConfidence": 0.2453916846739958,
+          "averageConfidence": 0.2458639286285892,
           "readinessScore": 0,
           "skillConfidences": {
-            "skill-python": 0.3184841342195426,
+            "skill-python": 0.31959453007327276,
             "skill-distributed-systems": 0.23690394192666353,
-            "skill-sql": 0.21018809749323475,
-            "skill-docker": 0.21599056505654235
+            "skill-sql": 0.21177496997831735,
+            "skill-docker": 0.21518227253610311
           }
         },
         "candidateCStrong": {
           "id": "candidate-c-strong-evidence",
           "averageVerifiability": 0.9049999999999999,
-          "averageConfidence": 0.6431737296574842,
-          "readinessScore": 0.5171180541128662,
+          "averageConfidence": 0.6439174789993475,
+          "readinessScore": 0.5173202052345396,
           "skillConfidences": {
-            "skill-python": 0.7807451896923892,
+            "skill-python": 0.7821556031473511,
             "skill-distributed-systems": 0.7989174067155019,
-            "skill-sql": 0.5206911460026752,
-            "skill-docker": 0.47234117621937066
+            "skill-sql": 0.5236861706254826,
+            "skill-docker": 0.47091073550905393
           }
         },
-        "confidenceGainFromStrongEvidence": 0.3977820449834884,
-        "readinessGainFromStrongEvidence": 0.5171180541128662
+        "confidenceGainFromStrongEvidence": 0.3980535503707583,
+        "readinessGainFromStrongEvidence": 0.5173202052345396
       },
-      "mathematicalValidationSummary": "Increasing evidence verifiability from 0.55 to 0.90 increased mean capability confidence from 0.245 to 0.643 (+39.8 percentage points), elevating career readiness from M=0.000 to M=0.517.",
-      "executedAt": "2026-10-27T15:56:20.307Z"
+      "mathematicalValidationSummary": "Increasing evidence verifiability from 0.550 to 0.905 increased mean capability confidence from 0.246 to 0.644 (+39.8 percentage points), elevating career readiness from M=0.000 to M=0.517.",
+      "executedAt": "2026-12-28T17:35:30.150Z",
+      "verification": {
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "stronger_verifiability_input",
+            "passed": true,
+            "detail": "V_C=0.905 > V_B=0.550"
+          },
+          {
+            "name": "positive_ccs_gain",
+            "passed": true,
+            "detail": "ΔCCS=0.3981 (expected > 0)"
+          },
+          {
+            "name": "positive_readiness_gain",
+            "passed": true,
+            "detail": "ΔM=0.5173 (expected > 0)"
+          }
+        ]
+      }
     },
     "experiment3": {
       "experimentId": "EXP-03-TEMPORAL-DECAY",
       "experimentNumber": 3,
       "title": "Recent Evidence vs. Stale Evidence (Temporal Decay)",
-      "hypothesis": "Holding artifact quality constant, an elapsed horizon of Δt = 5 years reduces raw capability support by exp(-λ · Δt) ≈ 0.368, driving capability confidence down and reducing readiness.",
-      "scenarioDescription": "Candidate C (strong evidence, 1 month old) vs Candidate D (exact identical evidence, 5 years old) evaluated at fixed reference date.",
+      "hypothesis": "Holding artifact quality constant, an elapsed horizon of Δt ≈ 5 years reduces raw capability support by skill-specific D(Δt) = exp(-λ_k · Δt), driving capability confidence down and reducing readiness.",
+      "scenarioDescription": "Candidate C (strong evidence, 1 month old) vs Candidate D (exact identical evidence, 5 years old) evaluated at fixed reference date with per-skill taxonomy λ values.",
       "inputs": {
         "candidateCId": "candidate-c-strong-evidence",
         "candidateDId": "candidate-d-stale-evidence",
+        "recentElapsedYears": 0.08487337440109514,
         "elapsedYears": 4.999315537303217,
+        "lambdaValuesApplied": {
+          "skill-python": 0.15,
+          "skill-distributed-systems": 0.2,
+          "skill-sql": 0.1,
+          "skill-docker": 0.25
+        },
         "targetOpportunityId": "opp-senior-backend",
         "referenceTimestamp": "2026-06-01T00:00:00.000Z"
       },
       "outputs": {
         "elapsedYears": 4.999315537303217,
         "lambdaValuesApplied": {
-          "default": 0.2
+          "skill-python": 0.15,
+          "skill-distributed-systems": 0.2,
+          "skill-sql": 0.1,
+          "skill-docker": 0.25
         },
         "candidateCRecent": {
           "id": "candidate-c-strong-evidence",
-          "averageDecayMultiplier": 1,
-          "averageConfidence": 0.6431737296574842,
-          "readinessScore": 0.5171180541128662,
+          "averageDecayMultiplier": 0.9852680083776135,
+          "averageConfidence": 0.6439174789993475,
+          "readinessScore": 0.5173202052345396,
           "skillConfidences": {
-            "skill-python": 0.7807451896923892,
+            "skill-python": 0.7821556031473511,
             "skill-distributed-systems": 0.7989174067155019,
-            "skill-sql": 0.5206911460026752,
-            "skill-docker": 0.47234117621937066
+            "skill-sql": 0.5236861706254826,
+            "skill-docker": 0.47091073550905393
           }
         },
         "candidateDStale": {
           "id": "candidate-d-stale-evidence",
-          "averageDecayMultiplier": 0.3679298045694294,
-          "averageConfidence": 0.33449843018807235,
-          "readinessScore": 0.059710174042572506,
+          "averageDecayMultiplier": 0.4333677149509434,
+          "averageConfidence": 0.37594283097976416,
+          "readinessScore": 0.08703500813297282,
           "skillConfidences": {
-            "skill-python": 0.43328551357236345,
+            "skill-python": 0.5176921298250114,
             "skill-distributed-systems": 0.4513406249232117,
-            "skill-sql": 0.24058850459687364,
-            "skill-docker": 0.21277907765984072
+            "skill-sql": 0.36473686974690367,
+            "skill-docker": 0.17000169942392973
           }
         },
-        "averageConfidenceDepreciation": 0.30867529946941186,
-        "readinessDepreciation": 0.45740788007029365
+        "averageConfidenceDepreciation": 0.2679746480195833,
+        "readinessDepreciation": 0.43028519710156676
       },
-      "mathematicalValidationSummary": "At Δt=5.0 years (λ=0.20), decay multiplier D(Δt)=0.3679. Candidate D confidence depreciated by 0.309 points, dropping career readiness from M=0.517 to M=0.060 (readiness loss: -0.457).",
-      "executedAt": "2026-10-27T15:56:20.308Z"
+      "mathematicalValidationSummary": "At Δt=5.00 years with skill-specific λ (skill-python=0.15, skill-distributed-systems=0.20, skill-sql=0.10, skill-docker=0.25), Candidate C mean D(Δt)=0.9853 vs Candidate D mean D(Δt)=0.4334. Candidate D confidence depreciated by 0.268 points, dropping career readiness from M=0.517 to M=0.087 (readiness loss: -0.430).",
+      "executedAt": "2026-12-28T17:35:30.151Z",
+      "verification": {
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "per_skill_lambdas_match_taxonomy",
+            "passed": true,
+            "detail": "Applied λ keys: skill-python, skill-distributed-systems, skill-sql, skill-docker"
+          },
+          {
+            "name": "decay_reduces_ccs_and_readiness",
+            "passed": true,
+            "detail": "ΔCCS=-0.2680, ΔM=-0.4303"
+          },
+          {
+            "name": "recent_decay_computed_not_hardcoded_one",
+            "passed": true,
+            "detail": "Cand C mean D(Δt)=0.9853"
+          }
+        ]
+      }
     },
     "experiment4": {
       "experimentId": "EXP-04-SKILL-GAP-ANALYSIS",
       "experimentNumber": 4,
       "title": "Explainable Skill-Gap Analysis for Cloud Platform Role",
-      "hypothesis": "G(T, O) maps candidate capability scores σ_T(k) against required thresholds θ_O(k), detecting that Candidate C fulfills systems & container requirements but possesses an unverified gap in Kubernetes orchestration.",
+      "hypothesis": "G(T, O) rigorously maps candidate capability scores σ_T(k) against required thresholds θ_O(k), partitioning requirements into fulfilled, partially evidenced, unverified, and missing competencies.",
       "scenarioDescription": "Candidate C evaluated against Cloud Platform Engineer (requires Kubernetes ≥ 0.75, Docker ≥ 0.70, Distributed Systems ≥ 0.70, Python ≥ 0.60).",
       "inputs": {
         "candidateId": "candidate-c-strong-evidence",
@@ -147,7 +225,7 @@
         "partiallyEvidencedRequirements": 1,
         "unverifiedRequirements": 1,
         "missingRequirements": 0,
-        "averageGapMagnitude": 0.24441470594515732,
+        "averageGapMagnitude": 0.2447723161227365,
         "detailedAnalysis": {
           "opportunityId": "opp-cloud-platform",
           "opportunityTitle": "Cloud Platform & Infrastructure Engineer",
@@ -156,7 +234,7 @@
           "partiallyEvidencedCount": 1,
           "unverifiedCount": 1,
           "missingCount": 0,
-          "overallGapMagnitude": 0.24441470594515732,
+          "overallGapMagnitude": 0.2447723161227365,
           "gapItems": [
             {
               "skillId": "skill-kubernetes",
@@ -170,9 +248,9 @@
               "skillId": "skill-docker",
               "skillName": "Docker & Containerization",
               "targetRoleRequirement": "intermediate",
-              "currentCapabilityScore": 0.47234117621937066,
+              "currentCapabilityScore": 0.47091073550905393,
               "requiredCapabilityThreshold": 0.7,
-              "gapMagnitude": 0.2276588237806293
+              "gapMagnitude": 0.22908926449094602
             }
           ],
           "requirementDetails": [
@@ -189,10 +267,12 @@
               "requirementId": "req-cloud-docker",
               "skillName": "Docker & Containerization",
               "expectedProficiency": "intermediate",
-              "candidateCapabilityScore": 0.47234117621937066,
+              "candidateCapabilityScore": 0.47091073550905393,
               "status": "partially_evidenced",
               "explanation": "Capability evidenced with confidence score 0.47, falling short of required threshold 0.70 (gap: 0.23).",
-              "linkedEvidenceIds": []
+              "linkedEvidenceIds": [
+                "ev-c-docker-prod"
+              ]
             },
             {
               "requirementId": "req-cloud-dist-sys",
@@ -201,23 +281,51 @@
               "candidateCapabilityScore": 0.7989174067155019,
               "status": "fulfilled",
               "explanation": "Capability demonstrated with confidence score 0.80 meeting or exceeding required threshold 0.70.",
-              "linkedEvidenceIds": []
+              "linkedEvidenceIds": [
+                "ev-c-dist-raft",
+                "ev-c-dist-pr"
+              ]
             },
             {
               "requirementId": "req-cloud-python",
               "skillName": "Python",
               "expectedProficiency": "intermediate",
-              "candidateCapabilityScore": 0.7807451896923892,
+              "candidateCapabilityScore": 0.7821556031473511,
               "status": "fulfilled",
               "explanation": "Capability demonstrated with confidence score 0.78 meeting or exceeding required threshold 0.60.",
-              "linkedEvidenceIds": []
+              "linkedEvidenceIds": [
+                "ev-c-python-repo",
+                "ev-c-python-assessment"
+              ]
             }
           ],
-          "analyzedAt": "2026-10-27T15:56:20.308Z"
+          "analyzedAt": "2026-12-28T17:35:30.151Z"
         }
       },
-      "mathematicalValidationSummary": "Of 4 requirements, 2 are fulfilled (Docker, Distributed Systems, Python), 1 is unverified (Kubernetes declared without evidence: gap = 0.75), yielding average gap magnitude = 0.244.",
-      "executedAt": "2026-10-27T15:56:20.308Z"
+      "mathematicalValidationSummary": "Of 4 requirements, 2 fulfilled (Distributed Systems, Python), 1 partially evidenced (Docker & Containerization), 1 unverified (Kubernetes Orchestration), and 0 missing (None), yielding average gap magnitude = 0.245.",
+      "executedAt": "2026-12-28T17:35:30.151Z",
+      "verification": {
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "status_counts_partition_total",
+            "passed": true,
+            "detail": "2+1+1+0=4"
+          },
+          {
+            "name": "exact_expected_classification_counts",
+            "passed": true,
+            "detail": "fulfilled=2, partial=1, unverified=1, missing=0"
+          },
+          {
+            "name": "evidenced_requirements_have_provenance_ids",
+            "passed": true,
+            "detail": "Provenance IDs populated for all demonstrated skills: true"
+          }
+        ]
+      }
     },
     "experiment5": {
       "experimentId": "EXP-05-SKILL-IMPACT-SCORE",
@@ -228,12 +336,12 @@
       "inputs": {
         "candidateId": "candidate-c-strong-evidence",
         "targetOpportunityId": "opp-cloud-platform",
-        "baselineScore": 0.25285843564055555
+        "baselineScore": 0.2526226487102836
       },
       "outputs": {
         "targetOpportunityId": "opp-cloud-platform",
         "candidateId": "candidate-c-strong-evidence",
-        "baselineReadinessScore": 0.25285843564055555,
+        "baselineReadinessScore": 0.2526226487102836,
         "rankedInterventions": [
           {
             "skillId": "skill-kubernetes",
@@ -241,15 +349,15 @@
             "targetOpportunityId": "opp-cloud-platform",
             "marginalReadinessGain": 0.3173076923076923,
             "recommendedEvidenceType": "code_repository",
-            "baselineReadinessScore": 0.25285843564055555,
-            "projectedReadinessScore": 0.5701661279482478,
+            "baselineReadinessScore": 0.2526226487102836,
+            "projectedReadinessScore": 0.5699303410179759,
             "verifiedScoreDelta": 0.38461538461538464,
             "potentialScoreDelta": -0.05769230769230768,
             "riskScoreReduction": 0.3269230769230769,
             "targetConfidenceAcquired": 0.75,
             "calculationBreakdown": {
               "baselineFormula": "M(T, O) = 0.70 * 0.385 + 0.30 * 0.213 - 0.20 * 0.402 = 0.253 [clamped: 0.253]",
-              "projectedFormula": "M(T, O) = 0.70 * 0.769 + 0.30 * 0.156 - 0.20 * 0.075 = 0.570 [clamped: 0.570]",
+              "projectedFormula": "M(T, O) = 0.70 * 0.769 + 0.30 * 0.155 - 0.20 * 0.076 = 0.570 [clamped: 0.570]",
               "marginalDeltaFormula": "SIS = M(T ∪ {Kubernetes Orchestration}, O) - M(T, O) = 0.570 - 0.253 = 0.317"
             }
           },
@@ -257,13 +365,13 @@
             "skillId": "skill-docker",
             "skillName": "Docker & Containerization",
             "targetOpportunityId": "opp-cloud-platform",
-            "marginalReadinessGain": 0.12983387205175217,
+            "marginalReadinessGain": 0.1300696589820241,
             "recommendedEvidenceType": "code_repository",
-            "baselineReadinessScore": 0.25285843564055555,
+            "baselineReadinessScore": 0.2526226487102836,
             "projectedReadinessScore": 0.3826923076923077,
             "verifiedScoreDelta": 0.23076923076923078,
-            "potentialScoreDelta": -0.15571687128111122,
-            "riskScoreReduction": 0.07505235948811956,
+            "potentialScoreDelta": -0.15524529742056725,
+            "riskScoreReduction": 0.07552393334866353,
             "targetConfidenceAcquired": 0.7,
             "calculationBreakdown": {
               "baselineFormula": "M(T, O) = 0.70 * 0.385 + 0.30 * 0.213 - 0.20 * 0.402 = 0.253 [clamped: 0.253]",
@@ -276,14 +384,36 @@
         "highestLeverageGain": 0.3173076923076923
       },
       "mathematicalValidationSummary": "Baseline readiness M=0.253. Top ranked intervention is 'Kubernetes Orchestration' with marginal readiness gain SIS = +0.317 (projected readiness M'=0.570, verified delta +0.385, risk reduction -0.327).",
-      "executedAt": "2026-10-27T15:56:20.308Z"
+      "executedAt": "2026-12-28T17:35:30.152Z",
+      "verification": {
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "ranked_descending_by_sis",
+            "passed": true,
+            "detail": "Count=2, descending=true"
+          },
+          {
+            "name": "sis_decomposition_identity",
+            "passed": true,
+            "detail": "0.70·ΔVer + 0.30·ΔPot - 0.20·ΔRisk == SIS for all interventions: true"
+          },
+          {
+            "name": "kubernetes_highest_leverage",
+            "passed": true,
+            "detail": "Top='Kubernetes Orchestration', SIS=+0.3173"
+          }
+        ]
+      }
     },
     "experiment6": {
       "experimentId": "EXP-06-COUNTERFACTUAL-SIMULATION",
       "experimentNumber": 6,
       "title": "Counterfactual Career Simulation: Acquisition of Kubernetes over 6 Months",
-      "hypothesis": "T' = Simulate(T, ΔC, Δt) simulates acquiring Kubernetes (confidence 0.80) while factoring in 6-month natural decay (exp(-0.2 · 0.5) ≈ 0.905) across existing capabilities.",
-      "scenarioDescription": "Candidate C runs What-If inquiry: \"What if I achieve advanced Kubernetes proficiency over 6 months with verified repo evidence?\" Evaluated against Cloud Platform Engineer.",
+      "hypothesis": "T' = Simulate(T, ΔC, Δt) simulates acquiring Kubernetes (confidence 0.80) while applying pre-calibration temporal decay Ψ(x · exp(-λ_k · Δt)) across existing capabilities using skill-specific λ values.",
+      "scenarioDescription": "Candidate C runs What-If inquiry: \"What if I achieve advanced Kubernetes proficiency over 6 months with verified repo evidence?\" Evaluated against Cloud Platform Engineer (and Senior Backend).",
       "inputs": {
         "candidateId": "candidate-c-strong-evidence",
         "hypothesis": {
@@ -297,7 +427,14 @@
           "opp-cloud-platform",
           "opp-senior-backend"
         ],
-        "timeHorizonMonths": 6
+        "timeHorizonMonths": 6,
+        "skillDecayLambdas": {
+          "skill-python": 0.15,
+          "skill-distributed-systems": 0.2,
+          "skill-sql": 0.1,
+          "skill-docker": 0.25,
+          "skill-kubernetes": 0.3
+        }
       },
       "outputs": {
         "candidateId": "candidate-c-strong-evidence",
@@ -308,25 +445,25 @@
           "projectedProficiency": "advanced",
           "timeHorizonMonths": 6
         },
-        "baselineReadiness": 0.25285843564055555,
-        "projectedReadiness": 0.5627569181850115,
-        "readinessShift": 0.30989848254445596,
+        "baselineReadiness": 0.2526226487102836,
+        "projectedReadiness": 0.5631564558228114,
+        "readinessShift": 0.31053380711252776,
         "simulationResult": {
           "hypothesisId": "hyp-skill-kubernetes-6m",
           "baselineTwinId": "candidate-c-strong-evidence",
-          "projectedReadinessShift": 0.07206565221726416,
+          "projectedReadinessShift": 0.1509267538402596,
           "targetOpportunitiesEvaluated": [
             {
               "opportunityId": "opp-cloud-platform",
-              "baselineScore": 0.25285843564055555,
-              "projectedScore": 0.5627569181850115,
-              "difference": 0.30989848254445596
+              "baselineScore": 0.2526226487102836,
+              "projectedScore": 0.5631564558228114,
+              "difference": 0.31053380711252776
             },
             {
               "opportunityId": "opp-senior-backend",
-              "baselineScore": 0.5171180541128662,
-              "projectedScore": 0.3513508760029385,
-              "difference": -0.16576717810992764
+              "baselineScore": 0.5173202052345396,
+              "projectedScore": 0.508639905802531,
+              "difference": -0.008680299432008542
             }
           ],
           "simulatedCapabilities": [
@@ -336,10 +473,17 @@
               "skillName": "Python",
               "category": "Programming Languages",
               "assessedLevel": "advanced",
-              "confidenceScore": 0.7064474615852568,
+              "confidenceScore": 0.7567966078366737,
               "evidenceCount": 2,
+              "evidenceIds": [
+                "ev-c-python-repo",
+                "ev-c-python-assessment"
+              ],
               "lastEvidenceTimestamp": "2026-05-01T00:00:00.000Z",
-              "isDrifting": false
+              "isDrifting": false,
+              "rawSupportSum": 1.4138571809474048,
+              "calibrationScale": 1,
+              "decayLambda": 0.15
             },
             {
               "id": "capability-skill-distributed-systems",
@@ -347,10 +491,17 @@
               "skillName": "Distributed Systems",
               "category": "Architecture & Systems",
               "assessedLevel": "advanced",
-              "confidenceScore": 0.7228903635164393,
+              "confidenceScore": 0.7657567090743977,
               "evidenceCount": 2,
+              "evidenceIds": [
+                "ev-c-dist-raft",
+                "ev-c-dist-pr"
+              ],
               "lastEvidenceTimestamp": "2026-05-01T00:00:00.000Z",
-              "isDrifting": false
+              "isDrifting": false,
+              "rawSupportSum": 1.4513949989328723,
+              "calibrationScale": 1,
+              "decayLambda": 0.2
             },
             {
               "id": "capability-skill-sql",
@@ -358,10 +509,16 @@
               "skillName": "SQL & Relational Databases",
               "category": "Data Persistence",
               "assessedLevel": "intermediate",
-              "confidenceScore": 0.4711408321432454,
+              "confidenceScore": 0.5061415084970649,
               "evidenceCount": 1,
+              "evidenceIds": [
+                "ev-c-sql-optimization"
+              ],
               "lastEvidenceTimestamp": "2026-05-01T00:00:00.000Z",
-              "isDrifting": false
+              "isDrifting": false,
+              "rawSupportSum": 0.7055062572776263,
+              "calibrationScale": 1,
+              "decayLambda": 0.1
             },
             {
               "id": "capability-skill-docker",
@@ -369,27 +526,58 @@
               "skillName": "Docker & Containerization",
               "category": "DevOps & Infrastructure",
               "assessedLevel": "intermediate",
-              "confidenceScore": 0.4273919703224035,
+              "confidenceScore": 0.42981583199172224,
               "evidenceCount": 1,
+              "evidenceIds": [
+                "ev-c-docker-prod"
+              ],
               "lastEvidenceTimestamp": "2026-05-01T00:00:00.000Z",
-              "isDrifting": false
+              "isDrifting": false,
+              "rawSupportSum": 0.5617958685707688,
+              "calibrationScale": 1,
+              "decayLambda": 0.25
             },
             {
               "id": "simulated-skill-kubernetes",
               "skillId": "skill-kubernetes",
               "skillName": "Kubernetes Orchestration",
-              "category": "simulated",
+              "category": "DevOps & Infrastructure",
               "assessedLevel": "advanced",
               "confidenceScore": 0.8,
               "evidenceCount": 1,
+              "rawSupportSum": 1.6094379124341005,
+              "calibrationScale": 1,
+              "decayLambda": 0.3,
               "isDrifting": false
             }
           ],
           "simulatedAt": "2026-06-01T00:00:00.000Z"
         }
       },
-      "mathematicalValidationSummary": "Baseline readiness M=0.253. Projected readiness after 6 months with Kubernetes intervention is M'=0.563 (readiness gain ΔM = +0.310), while non-reinforced competencies underwent temporal decay factor D(0.5yr) = 0.9048.",
-      "executedAt": "2026-10-27T15:56:20.309Z"
+      "mathematicalValidationSummary": "Baseline readiness M=0.253. Projected readiness after 6 months with Kubernetes intervention (confidence 0.80) is M'=0.563 (readiness gain ΔM = +0.311). Pre-calibration decay applied per skill (Python: λ=0.15, D=0.9277; Distributed Systems: λ=0.20, D=0.9048; SQL & Relational Databases: λ=0.10, D=0.9512; Docker & Containerization: λ=0.25, D=0.8825).",
+      "executedAt": "2026-12-28T17:35:30.152Z",
+      "verification": {
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "pre_calibration_decay_applied",
+            "passed": true,
+            "detail": "Dist Sys sim=0.765757, expected=0.765757"
+          },
+          {
+            "name": "injected_skill_taxonomy_metadata",
+            "passed": true,
+            "detail": "category='DevOps & Infrastructure', λ=0.3"
+          },
+          {
+            "name": "positive_cloud_readiness_shift",
+            "passed": true,
+            "detail": "Cloud ΔM=+0.3105, opps evaluated=2"
+          }
+        ]
+      }
     },
     "experiment7": {
       "experimentId": "EXP-07-LONGITUDINAL-SNAPSHOT-UPDATE",
@@ -411,11 +599,11 @@
         "timeSpanDays": 365,
         "capabilitiesCountBefore": 4,
         "capabilitiesCountAfter": 4,
-        "averageConfidenceBefore": 0.24899823009984695,
-        "averageConfidenceAfter": 0.6431737296574842,
+        "averageConfidenceBefore": 0.2458639286285892,
+        "averageConfidenceAfter": 0.6439174789993475,
         "readinessBefore": 0,
-        "readinessAfter": 0.5171180541128662,
-        "readinessDelta": 0.5171180541128662,
+        "readinessAfter": 0.5173202052345396,
+        "readinessDelta": 0.5173202052345396,
         "resolvedGaps": [
           "skill-distributed-systems",
           "skill-python"
@@ -427,9 +615,9 @@
           "timeSpanDays": 365,
           "capabilitiesCountBefore": 4,
           "capabilitiesCountAfter": 4,
-          "averageConfidenceBefore": 0.24899823009984695,
-          "averageConfidenceAfter": 0.6431737296574842,
-          "averageConfidenceDelta": 0.39417549955763725,
+          "averageConfidenceBefore": 0.2458639286285892,
+          "averageConfidenceAfter": 0.6439174789993475,
+          "averageConfidenceDelta": 0.3980535503707583,
           "newCapabilitiesCount": 0,
           "improvedCapabilitiesCount": 4,
           "decayedCapabilitiesCount": 0,
@@ -439,9 +627,9 @@
               "skillId": "skill-distributed-systems",
               "skillName": "Distributed Systems",
               "category": "Architecture & Systems",
-              "confidenceBefore": 0.24042787677503152,
+              "confidenceBefore": 0.23690394192666353,
               "confidenceAfter": 0.7989174067155019,
-              "confidenceDelta": 0.5584895299404704,
+              "confidenceDelta": 0.5620134647888384,
               "trend": "improved",
               "assessedLevelBefore": "foundational",
               "assessedLevelAfter": "advanced"
@@ -450,9 +638,9 @@
               "skillId": "skill-python",
               "skillName": "Python",
               "category": "Programming Languages",
-              "confidenceBefore": 0.32294312550183535,
-              "confidenceAfter": 0.7807451896923892,
-              "confidenceDelta": 0.4578020641905538,
+              "confidenceBefore": 0.31959453007327276,
+              "confidenceAfter": 0.7821556031473511,
+              "confidenceDelta": 0.46256107307407834,
               "trend": "improved",
               "assessedLevelBefore": "foundational",
               "assessedLevelAfter": "advanced"
@@ -461,9 +649,9 @@
               "skillId": "skill-sql",
               "skillName": "SQL & Relational Databases",
               "category": "Data Persistence",
-              "confidenceBefore": 0.21337213893344664,
-              "confidenceAfter": 0.5206911460026752,
-              "confidenceDelta": 0.30731900706922854,
+              "confidenceBefore": 0.21177496997831735,
+              "confidenceAfter": 0.5236861706254826,
+              "confidenceDelta": 0.31191120064716527,
               "trend": "improved",
               "assessedLevelBefore": "foundational",
               "assessedLevelAfter": "intermediate"
@@ -472,9 +660,9 @@
               "skillId": "skill-docker",
               "skillName": "Docker & Containerization",
               "category": "DevOps & Infrastructure",
-              "confidenceBefore": 0.2192497791890743,
-              "confidenceAfter": 0.47234117621937066,
-              "confidenceDelta": 0.2530913970302964,
+              "confidenceBefore": 0.21518227253610311,
+              "confidenceAfter": 0.47091073550905393,
+              "confidenceDelta": 0.2557284629729508,
               "trend": "improved",
               "assessedLevelBefore": "foundational",
               "assessedLevelAfter": "intermediate"
@@ -483,8 +671,8 @@
           "opportunityComparison": {
             "opportunityId": "opp-senior-backend",
             "readinessBefore": 0,
-            "readinessAfter": 0.5171180541128662,
-            "readinessDelta": 0.5171180541128662,
+            "readinessAfter": 0.5173202052345396,
+            "readinessDelta": 0.5173202052345396,
             "resolvedGaps": [
               "skill-distributed-systems",
               "skill-python"
@@ -495,11 +683,33 @@
               "skill-docker"
             ]
           },
-          "comparedAt": "2026-10-27T15:56:20.309Z"
+          "comparedAt": "2026-12-28T17:35:30.153Z"
         }
       },
-      "mathematicalValidationSummary": "Over 365 days, candidate improved 4 capabilities, raising mean CCS from 0.249 to 0.643 (ΔCCS = +0.394). Resolved target role gaps: [skill-distributed-systems, skill-python], elevating role readiness from M=0.000 to M'=0.517 (ΔM = +0.517).",
-      "executedAt": "2026-10-27T15:56:20.309Z"
+      "mathematicalValidationSummary": "Over 365 days, candidate improved 4 capabilities, raising mean CCS from 0.246 to 0.644 (ΔCCS = +0.398). Resolved target role gaps: [skill-distributed-systems, skill-python], elevating role readiness from M=0.000 to M'=0.517 (ΔM = +0.517).",
+      "executedAt": "2026-12-28T17:35:30.153Z",
+      "verification": {
+        "passed": true,
+        "passedAssertions": 3,
+        "totalAssertions": 3,
+        "assertions": [
+          {
+            "name": "snapshot_1_no_future_evidence",
+            "passed": true,
+            "detail": "All Snapshot 1 evidence <= 2025-06-01T00:00:00.000Z: true"
+          },
+          {
+            "name": "one_year_span_and_positive_growth",
+            "passed": true,
+            "detail": "days=365, ΔM=+0.5173, resolved=2"
+          },
+          {
+            "name": "snapshot_1_matches_exp2_candidate_b",
+            "passed": true,
+            "detail": "Snap 1 CCS=0.245864, EXP-02 Cand B CCS=0.245864"
+          }
+        ]
+      }
     }
   }
 }

@@ -113,3 +113,23 @@ The end-to-end research data architecture maps continuously across eight distinc
 ### Controlled / Synthetic Evaluation Dataset Disclosure
 The experimental dataset and candidate fixtures (`Candidates A, B, C, D`) established under `src/research/fixtures/` are strictly **synthetic, controlled experimental fixtures** created to test and validate the sensitivity of the mathematical engine under laboratory conditions. They isolate mathematical mechanisms (e.g. zero-evidence penalties, artifact verifiability leverage, and temporal decay velocity) without claiming empirical population performance or demographic representation.
 
+---
+
+## 5. Research Validity & Experimental Methodology
+
+For transparent scientific reporting in our IEEE conference submission, the experimental methodology adheres to five key boundaries:
+
+1. **Synthetic Controlled Evaluation**:
+   To isolate specific mathematical mechanisms (such as temporal decay rate $\lambda$ or verifiability $V(e)$) without confounding sociological or resume formatting noise, we conduct controlled ablation experiments on parameterized archetype fixtures.
+2. **Deterministic Reproducibility**:
+   All formulas are analytical, closed-form equations executed in local memory without non-deterministic LLM hallucinations or temperature variance. The exact numeric results replicate identically on any POSIX/Windows machine.
+3. **Reference Keyword Baseline Comparison**:
+   The engine is benchmarked against a formal reference baseline representing standard declared-skill matching:
+   $$\text{BaselineMatch}(T, O) = \frac{\sum_{r \in \text{DeclaredOverlap}} w_r}{\sum_{r \in \text{Req}(O)} w_r}$$
+   This baseline serves as an analytical reference point to measure the value of evidence-grounding, not as a claim that it encompasses every proprietary commercial ATS heuristic.
+4. **No Real-User Data Claim**:
+   The prototype does not utilize private, sensitive, or scrape-harvested human subject data. Ethical compliance is preserved by employing openly documented synthetic profiles.
+5. **Model Feasibility vs. Population Generalization**:
+   The findings demonstrate the internal consistency, discriminative capacity, and mathematical feasibility of the CareerTwin digital twin paradigm, rather than claiming population-level demographic superiority over existing recruitment workflows.
+
+

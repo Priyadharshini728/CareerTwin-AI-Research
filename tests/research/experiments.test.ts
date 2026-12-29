@@ -49,6 +49,12 @@ describe('Research Experiment Suite Execution & Mathematical Validation', () => 
       expect(exp3.outputs.candidateDStale.readinessScore).toBeLessThan(
         exp3.outputs.candidateCRecent.readinessScore
       );
+      // Verify per-skill taxonomy λ values were applied (not a hardcoded uniform default)
+      expect(exp3.outputs.lambdaValuesApplied['skill-python']).toBe(0.15);
+      expect(exp3.outputs.lambdaValuesApplied['skill-distributed-systems']).toBe(0.20);
+      expect(exp3.outputs.lambdaValuesApplied['skill-sql']).toBe(0.10);
+      expect(exp3.outputs.lambdaValuesApplied['skill-docker']).toBe(0.25);
+      expect(exp3.outputs.candidateCRecent.averageDecayMultiplier).toBeLessThan(1.0);
     });
   });
 
@@ -57,8 +63,23 @@ describe('Research Experiment Suite Execution & Mathematical Validation', () => 
       const exp4 = runExperiment4();
 
       expect(exp4.outputs.totalRequirements).toBe(4);
+      expect(exp4.outputs.fulfilledRequirements).toBe(2);
+      expect(exp4.outputs.partiallyEvidencedRequirements).toBe(1);
       expect(exp4.outputs.unverifiedRequirements).toBe(1); // Kubernetes declared but unverified
+      expect(exp4.outputs.missingRequirements).toBe(0);
       expect(exp4.outputs.averageGapMagnitude).toBeGreaterThan(0);
+
+      // Summary text accurately separates fulfilled (2) from partially evidenced (Docker)
+      expect(exp4.mathematicalValidationSummary).toContain('2 fulfilled (Distributed Systems, Python)');
+      expect(exp4.mathematicalValidationSummary).toContain('1 partially evidenced (Docker & Containerization)');
+      expect(exp4.mathematicalValidationSummary).toContain('1 unverified (Kubernetes Orchestration)');
+
+      // Provenance IDs populated for demonstrated requirements
+      const reqMap = new Map(exp4.outputs.detailedAnalysis.requirementDetails.map((r) => [r.requirementId, r]));
+      expect(reqMap.get('req-cloud-dist-sys')?.linkedEvidenceIds.length).toBeGreaterThan(0);
+      expect(reqMap.get('req-cloud-python')?.linkedEvidenceIds.length).toBeGreaterThan(0);
+      expect(reqMap.get('req-cloud-docker')?.linkedEvidenceIds.length).toBeGreaterThan(0);
+      expect(reqMap.get('req-cloud-k8s')?.linkedEvidenceIds).toEqual([]);
     });
   });
 
@@ -79,6 +100,19 @@ describe('Research Experiment Suite Execution & Mathematical Validation', () => 
 
       expect(exp6.outputs.projectedReadiness).toBeGreaterThan(exp6.outputs.baselineReadiness);
       expect(exp6.outputs.readinessShift).toBeGreaterThan(0.2);
+
+      // Verify taxonomy metadata and skill-specific λ on injected Kubernetes skill
+      const k8s = exp6.outputs.simulationResult.simulatedCapabilities.find(
+        (c) => c.skillId === 'skill-kubernetes'
+      );
+      expect(k8s?.category).toBe('DevOps & Infrastructure');
+      expect(k8s?.decayLambda).toBe(0.30);
+
+      // Verify Senior Backend Dist Sys stays above 0.75 under pre-calibration decay
+      const distSys = exp6.outputs.simulationResult.simulatedCapabilities.find(
+        (c) => c.skillId === 'skill-distributed-systems'
+      );
+      expect(distSys!.confidenceScore).toBeGreaterThan(0.75);
     });
   });
 
@@ -90,6 +124,13 @@ describe('Research Experiment Suite Execution & Mathematical Validation', () => 
       expect(exp7.outputs.readinessAfter).toBeGreaterThan(exp7.outputs.readinessBefore);
       expect(exp7.outputs.readinessDelta).toBeGreaterThan(0.4);
       expect(exp7.outputs.resolvedGaps.length).toBeGreaterThan(0);
+
+      // Chronology guard: Snapshot 1 mean CCS matches Candidate B (no future-dated evidence clamp to D=1.0)
+      const exp2 = runExperiment2();
+      expect(exp7.outputs.averageConfidenceBefore).toBeCloseTo(
+        exp2.outputs.candidateBModerate.averageConfidence,
+        6
+      );
     });
   });
 
@@ -99,6 +140,12 @@ describe('Research Experiment Suite Execution & Mathematical Validation', () => 
 
       expect(suite.totalExperiments).toBe(7);
       expect(suite.passedCount).toBe(7);
+      expect(suite.failedCount).toBe(0);
+      expect(suite.allPassed).toBe(true);
+      for (const exp of Object.values(suite.experiments)) {
+        expect(exp.verification?.passed).toBe(true);
+        expect(exp.verification?.totalAssertions).toBeGreaterThan(0);
+      }
       expect(suite.experiments.experiment1).toBeDefined();
       expect(suite.experiments.experiment7).toBeDefined();
     });

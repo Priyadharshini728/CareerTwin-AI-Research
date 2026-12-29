@@ -14,15 +14,40 @@ import {
   type JoinedEvidenceItem,
   type ConfidenceCalculationOptions,
 } from '@/lib/twin/confidence';
+import { getSkillDecayLambdaMap, getSkillMetadataMap } from './fixtures/skills';
+
+export interface TwinBuilderOptions extends ConfidenceCalculationOptions {
+  /**
+   * Optional map of skillId -> domain-specific decay velocity λ.
+   * Defaults to RESEARCH_SKILLS domainSkillVelocityLambda values.
+   * Passing options.lambdaDecay explicitly overrides per-skill λ uniformly.
+   */
+  skillDecayLambdas?: Record<string, number>;
+}
 
 /**
  * Builds a deterministic CareerTwinProfile from a ResearchCandidate entity.
- * Uses Path 1 buildDemonstratedCapability to evaluate confidence scores from evidence.
+ * Uses Path 1 buildDemonstratedCapability to evaluate confidence scores from evidence,
+ * respecting skill-specific temporal decay velocities λ when no uniform override is given.
  */
 export function buildCareerTwinFromCandidate(
   candidate: ResearchCandidate,
-  options: ConfidenceCalculationOptions = {}
+  options: TwinBuilderOptions = {}
 ): CareerTwinProfile {
+  const skillLambdas = options.skillDecayLambdas ?? getSkillDecayLambdaMap();
+  const skillMeta = getSkillMetadataMap();
+
+  const resolveOptionsForSkill = (skillId: string): ConfidenceCalculationOptions => {
+    if (options.lambdaDecay !== undefined) {
+      return options;
+    }
+    const perSkillLambda = skillLambdas[skillId];
+    if (perSkillLambda !== undefined) {
+      return { ...options, lambdaDecay: perSkillLambda };
+    }
+    return options;
+  };
+
   // Group evidence by skillId
   const evidenceBySkill = new Map<string, JoinedEvidenceItem[]>();
   for (const ev of candidate.evidenceList) {
@@ -46,7 +71,7 @@ export function buildCareerTwinFromCandidate(
         declared.name,
         declared.category,
         evidenceItems,
-        options
+        resolveOptionsForSkill(declared.id)
       );
       demonstratedCapabilities.push(cap);
     }
@@ -55,13 +80,15 @@ export function buildCareerTwinFromCandidate(
   // 2. Process demonstrated capabilities evidenced but not explicitly declared
   for (const [skillId, evidenceItems] of evidenceBySkill.entries()) {
     if (!declaredSkillIds.has(skillId) && evidenceItems.length > 0) {
-      const skillName = evidenceItems[0].source.title || skillId;
+      const meta = skillMeta[skillId];
+      const skillName = meta?.name ?? evidenceItems[0].source.title ?? skillId;
+      const category = meta?.category ?? 'unclassified';
       const cap = buildDemonstratedCapability(
         skillId,
         skillName,
-        'unclassified',
+        category,
         evidenceItems,
-        options
+        resolveOptionsForSkill(skillId)
       );
       demonstratedCapabilities.push(cap);
     }

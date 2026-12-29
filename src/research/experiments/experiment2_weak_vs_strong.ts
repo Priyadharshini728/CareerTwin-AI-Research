@@ -89,7 +89,7 @@ export function runExperiment2(): BaseExperimentResult<any, Exp2EvidenceStrength
     hypothesis:
       'Rigorous multi-source evidence (high verifiability and high relevance) compounds raw support non-linearly, elevating capability confidence above operational thresholds.',
     scenarioDescription:
-      'Candidate B (moderate capstone evidence, mean V=0.55) vs Candidate C (production repos, assessments, mean V=0.91) evaluated against Senior Distributed Systems Engineer.',
+      'Candidate B (moderate capstone evidence, mean V=0.550) vs Candidate C (production repos, assessments, mean V=0.905) evaluated against Senior Distributed Systems Engineer.',
     inputs: {
       candidateBId: CANDIDATE_B_MODERATE_EVIDENCE.id,
       candidateCId: CANDIDATE_C_STRONG_EVIDENCE.id,
@@ -97,7 +97,7 @@ export function runExperiment2(): BaseExperimentResult<any, Exp2EvidenceStrength
       referenceTimestamp: EXPERIMENT_REFERENCE_TIMESTAMP,
     },
     outputs,
-    mathematicalValidationSummary: `Increasing evidence verifiability from ${avgV_B.toFixed(2)} to ${avgV_C.toFixed(2)} increased mean capability confidence from ${avgConfB.toFixed(3)} to ${avgConfC.toFixed(3)} (+${(outputs.confidenceGainFromStrongEvidence * 100).toFixed(1)} percentage points), elevating career readiness from M=${readinessB.overallMatchScore.toFixed(3)} to M=${readinessC.overallMatchScore.toFixed(3)}.`,
+    mathematicalValidationSummary: `Increasing evidence verifiability from ${avgV_B.toFixed(3)} to ${avgV_C.toFixed(3)} increased mean capability confidence from ${avgConfB.toFixed(3)} to ${avgConfC.toFixed(3)} (+${(outputs.confidenceGainFromStrongEvidence * 100).toFixed(1)} percentage points), elevating career readiness from M=${readinessB.overallMatchScore.toFixed(3)} to M=${readinessC.overallMatchScore.toFixed(3)}.`,
     executedAt: new Date().toISOString(),
   };
 }

@@ -10,8 +10,10 @@
 import type { ResearchCandidate } from '@/types/research';
 
 export const EXPERIMENT_REFERENCE_TIMESTAMP = '2026-06-01T00:00:00.000Z';
-const RECENT_EVIDENCE_TIMESTAMP = '2026-05-01T00:00:00.000Z'; // 1 month prior
-const STALE_EVIDENCE_TIMESTAMP = '2021-06-01T00:00:00.000Z';  // 5.0 years prior
+export const LONGITUDINAL_SNAPSHOT_1_TIMESTAMP = '2025-06-01T00:00:00.000Z';
+const RECENT_EVIDENCE_TIMESTAMP = '2026-05-01T00:00:00.000Z'; // 1 month prior to 2026-06-01
+const SNAPSHOT_1_EVIDENCE_TIMESTAMP = '2025-05-01T00:00:00.000Z'; // 1 month prior to 2025-06-01
+const STALE_EVIDENCE_TIMESTAMP = '2021-06-01T00:00:00.000Z';  // 5.0 years prior to 2026-06-01
 
 const COMMON_DECLARED_SKILLS = [
   {
@@ -341,4 +343,40 @@ export const CANDIDATE_D_STALE_EVIDENCE: ResearchCandidate = {
   education: CANDIDATE_C_STRONG_EVIDENCE.education,
   certifications: [],
   careerGoals: CANDIDATE_C_STRONG_EVIDENCE.careerGoals,
+};
+
+/**
+ * Candidate B (2025 Longitudinal Snapshot 1):
+ * Chronologically aligned counterpart to CANDIDATE_B_MODERATE_EVIDENCE
+ * evaluated at LONGITUDINAL_SNAPSHOT_1_TIMESTAMP (2025-06-01).
+ * All evidence artifacts are dated 2025-05-01 (31 days prior to the snapshot),
+ * eliminating future-dated evidence while preserving identical evidence quality
+ * and age parity with Snapshot 2 (Candidate C at 2026-06-01).
+ */
+export const CANDIDATE_B_SNAPSHOT_2025: ResearchCandidate = {
+  ...CANDIDATE_B_MODERATE_EVIDENCE,
+  id: 'candidate-b-snapshot-2025',
+  createdAt: '2025-01-01T00:00:00.000Z',
+  updatedAt: LONGITUDINAL_SNAPSHOT_1_TIMESTAMP,
+  declaredSkills: COMMON_DECLARED_SKILLS.map((s) => ({
+    ...s,
+    declaredAt: '2025-01-01T00:00:00.000Z',
+  })),
+  evidenceList: CANDIDATE_B_MODERATE_EVIDENCE.evidenceList.map((ev) => ({
+    ...ev,
+    id: ev.id.replace('ev-b-', 'ev-b-2025-'),
+    recordedAt: SNAPSHOT_1_EVIDENCE_TIMESTAMP,
+  })),
+  projects: CANDIDATE_B_MODERATE_EVIDENCE.projects.map((p) => ({
+    ...p,
+    id: p.id.replace('proj-b-', 'proj-b-2025-'),
+    startDate: '2024-09-01T00:00:00.000Z',
+    endDate: '2025-04-15T00:00:00.000Z',
+    evidenceIds: p.evidenceIds.map((id) => id.replace('ev-b-', 'ev-b-2025-')),
+  })),
+  certifications: CANDIDATE_B_MODERATE_EVIDENCE.certifications.map((c) => ({
+    ...c,
+    id: c.id.replace('cert-b-', 'cert-b-2025-'),
+    issuedDate: SNAPSHOT_1_EVIDENCE_TIMESTAMP,
+  })),
 };

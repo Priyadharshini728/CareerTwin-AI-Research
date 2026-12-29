@@ -11,6 +11,19 @@ import type { DetailedSkillImpactCalculation } from '@/lib/twin/impact';
 import type { SimulationResult } from '@/types/simulation';
 import type { LongitudinalComparisonResult } from '@/lib/twin/longitudinal';
 
+export interface ExperimentAssertionResult {
+  name: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface ExperimentVerification {
+  passed: boolean;
+  passedAssertions: number;
+  totalAssertions: number;
+  assertions: ExperimentAssertionResult[];
+}
+
 export interface BaseExperimentResult<TInputs, TOutputs> {
   experimentId: string;
   experimentNumber: number;
@@ -21,6 +34,7 @@ export interface BaseExperimentResult<TInputs, TOutputs> {
   outputs: TOutputs;
   mathematicalValidationSummary: string;
   executedAt: string;
+  verification?: ExperimentVerification;
 }
 
 /** Experiment 1: Declared vs Evidenced */
@@ -148,6 +162,8 @@ export interface ExperimentSuiteReport {
   suiteName: string;
   totalExperiments: number;
   passedCount: number;
+  failedCount: number;
+  allPassed: boolean;
   experiments: {
     experiment1: BaseExperimentResult<any, Exp1DeclaredVsEvidencedOutput>;
     experiment2: BaseExperimentResult<any, Exp2EvidenceStrengthOutput>;

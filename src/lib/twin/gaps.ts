@@ -127,7 +127,7 @@ export function analyzeSkillGaps(
       candidateCapabilityScore: currentScore,
       status,
       explanation,
-      linkedEvidenceIds: [],
+      linkedEvidenceIds: capability?.evidenceIds ? [...capability.evidenceIds] : [],
     });
   }
 
